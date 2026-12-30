@@ -1,4 +1,4 @@
-# PUTOVIO — razvojni prototip v0.9
+# PUTOVIO — razvojni prototip v0.10
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -44,3 +44,6 @@ Migracija 0007 dodaje jednu recenziju po testnom zahtjevu. Samo njegov gost mož
 7. Odvojeni staging/production Worker i D1, backup/restore, monitoring i ograničenja troška. Prije javnog lansiranja pravna provjera naziva, privatnosti, odgovornosti i lokalnih pravila iznajmljivanja.
 
 Plaćanje: gost i domaćin dogovaraju direktno; Putovio ne obrađuje novac i ne uzima proviziju. Prije lansiranja jasno prikazati ko naplaćuje, uvjete i eventualne lokalne troškove; sigurnosni i sporni proces posebno definisati.
+
+## Administracija testnog okruženja (v0.10)
+Migracija 0008 uvodi zasebnu administratorsku autorizaciju, suspenziju računa uz opoziv sesija, pauziranje nacrta, skrivanje recenzija iz prosjeka i pregled aktivnosti moderacije. Akcije su reverzibilne i ne brišu podatke. Administratori nemaju pristup privatnim porukama putem panela; nema zadane dodjele prava niti mogućnosti samostalne dodjele kroz aplikaciju. Dodjela postojećem testnom računu zahtijeva zasebnu autorizaciju. Samo razvojno okruženje; nije spremno za produkciju.
