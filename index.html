@@ -82,6 +82,10 @@
 .listing-actions{display:flex;gap:8px;flex-wrap:wrap}
 .listing-actions button{border:1px solid var(--line);border-radius:999px;padding:9px 13px;background:white;font-size:13px;font-weight:700}
 .listing-gallery{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px;margin-bottom:30px}
+.listing-gallery-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(120px,1fr);gap:10px;max-height:480px;overflow:auto}
+.listing-gallery-thumb{min-height:0;overflow:hidden;border:0;padding:0;background:#eef1eb;border-radius:15px;cursor:pointer}
+.listing-gallery-thumb img{width:100%;height:100%;min-height:120px;display:block;object-fit:cover}
+.listing-gallery-thumb[aria-pressed=true]{outline:3px solid #5d8b50;outline-offset:-3px}
 .listing-gallery-main{min-height:350px;max-height:480px;overflow:hidden;border-radius:18px;background:#eef1eb}
 .listing-gallery-main img{width:100%;height:100%;min-height:350px;max-height:480px;display:block;object-fit:cover}
 .listing-gallery-aside{display:grid;grid-template-rows:1fr 1fr;gap:10px}
@@ -107,7 +111,7 @@
 .listing-demo-note{margin-top:14px;padding:12px;border-radius:10px;background:#f2f6eb;color:#526b4e;font-size:12px;line-height:1.5}
 .listing-section{padding:24px 0;border-bottom:1px solid var(--line)}
 @media(max-width:800px){.listing-layout{grid-template-columns:1fr;gap:24px}.listing-booking{position:static;order:-1}.listing-gallery{grid-template-columns:1fr}.listing-gallery-main,.listing-gallery-main img{min-height:260px;max-height:340px}.listing-gallery-aside{grid-template-columns:1fr 1fr;grid-template-rows:110px}.listing-facts{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:560px){.listing-main{padding:18px 15px 45px}.listing-nav{padding:11px 15px}.listing-nav .brand{font-size:25px}.listing-nav-actions .btn{padding:9px 11px;font-size:12px}.listing-head{display:block}.listing-actions{margin-top:12px}.listing-gallery{margin-bottom:18px}.listing-gallery-main,.listing-gallery-main img{min-height:225px;max-height:270px}.listing-gallery-aside{grid-template-rows:88px}.listing-facts{gap:6px}.listing-fact{padding:10px 7px}.listing-fact strong{font-size:14px}.listing-fact span{font-size:10px}.listing-content h2{font-size:20px}.listing-booking{padding:17px}}
+@media(max-width:560px){.listing-main{padding:18px 15px 45px}.listing-nav{padding:11px 15px}.listing-nav .brand{font-size:25px}.listing-nav-actions .btn{padding:9px 11px;font-size:12px}.listing-head{display:block}.listing-actions{margin-top:12px}.listing-gallery{margin-bottom:18px}.listing-gallery-main,.listing-gallery-main img{min-height:225px;max-height:270px}.listing-gallery-aside{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:88px;max-height:none}.listing-facts{gap:6px}.listing-fact{padding:10px 7px}.listing-fact strong{font-size:14px}.listing-fact span{font-size:10px}.listing-content h2{font-size:20px}.listing-booking{padding:17px}}
 </style></head><body>
 <header class="top"><div class="wrap nav"><a class="brand" href="/" aria-label="Putovio početna"><span class="logo">p↗</span>putovio<span style="color:#5d8b50">.</span></a><nav class="navlinks"><a href="#smjestaji">Istraži smještaje</a><a href="#listingMap">Mapa</a><button class="textbtn" id="favorites"><span>♡</span> Sačuvano <b id="favCount">0</b></button><button class="textbtn" id="accountBtn">Moj račun</button><button class="btn" id="hostTop">Objavi smještaj ↗</button></nav></div></header>
 <div class="demo">Razvojni pregled · svi oglasi i cijene su primjeri, a rezervacije su simulirane.</div>
@@ -154,9 +158,11 @@ function renderListingPage(x){
  navActions.append(back,save,share);nav.append(brand,navActions);header.append(nav);
  const main=el('main','listing-main'),crumb=el('p','listing-crumb','Početna  /  Smještaji  /  '+categoryName(x.category_key));
  const head=el('section','listing-head'),headText=el('div'),actions=el('div','listing-actions');headText.append(el('h1','',x.title),el('p','listing-sub',x.city+', '+x.country+' · '+categoryName(x.category_key)));head.append(headText,actions);
- const gallery=el('section','listing-gallery'),hero=el('div','listing-gallery-main');
- if(x.photo){const img=el('img');img.src=photo(x.photo,1400);img.alt='Fotografija smještaja '+x.title;hero.append(img)}else hero.append(el('div','listing-gallery-note','Domaćin još nije dodao fotografije.'));
- const galleryAside=el('div','listing-gallery-aside');galleryAside.append(el('div','listing-gallery-note','Dodatne fotografije će biti prikazane kada ih domaćin doda.'),el('div','listing-gallery-note','Prikazujemo samo fotografije ovog oglasa — bez tuđih ili izmišljenih slika.'));gallery.append(hero,galleryAside);
+ const gallery=el('section','listing-gallery'),hero=el('div','listing-gallery-main'),galleryAside=el('div','listing-gallery-aside');
+ const galleryPhotos=Array.isArray(x.photos)&&x.photos.length?x.photos:(x.photo?[x.photo]:[]);
+ let heroImage=null;
+ if(galleryPhotos.length){heroImage=el('img');heroImage.src=photo(galleryPhotos[0],1400);heroImage.alt='Fotografija smještaja '+x.title+' 1';hero.append(heroImage);galleryPhotos.slice(1,10).forEach((key,i)=>{const thumb=el('button','listing-gallery-thumb'),im=el('img');thumb.type='button';thumb.setAttribute('aria-label','Prikaži fotografiju '+(i+2));thumb.setAttribute('aria-pressed','false');im.src=photo(key,480);im.alt='Fotografija '+(i+2)+' smještaja '+x.title;im.loading='lazy';thumb.append(im);thumb.onclick=()=>{heroImage.src=photo(key,1400);heroImage.alt='Fotografija smještaja '+x.title+' '+(i+2);for(const node of galleryAside.children)node.setAttribute('aria-pressed',node===thumb)};galleryAside.append(thumb)})}else{hero.append(el('div','listing-gallery-note','Domaćin još nije dodao fotografije.'));galleryAside.append(el('div','listing-gallery-note','Fotografije će biti prikazane kada ih domaćin doda.'))}
+ gallery.append(hero,galleryAside);
  const layout=el('div','listing-layout'),content=el('div','listing-content'),facts=el('div','listing-facts');
  [[String(x.guests),'Maksimalno gostiju'],[x.type||'Smještaj','Vrsta objekta'],[categoryName(x.category_key),'Kategorija']].forEach(([v,l])=>{const f=el('div','listing-fact');f.append(el('strong','',v),el('span','',l));facts.append(f)});
  const about=el('section','listing-section');about.append(el('h2','','O smještaju'),el('p','',x.description||'Opis smještaja još nije unesen.'));
