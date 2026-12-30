@@ -13,7 +13,7 @@ r=await call('/api/drafts',draft);assert.equal(r.status,401);
 r=await call('/api/drafts',draft,host,'https://evil.test');assert.equal(r.status,403);
 r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(id).publication_status,'draft');assert.equal(sql.prepare('SELECT category_key FROM preview_drafts WHERE id=?').get(id) .category_key,'stanovi-dugorocno');assert.equal(JSON.parse(sql.prepare('SELECT category_details FROM preview_drafts WHERE id=?').get(id).category_details).minimum_months,6);
 r=await call('/api/drafts',undefined,host);assert.equal((await r.json()).drafts.length,1);
-r=await call('/api/auth/register',{username:'host_test2',password:passwd,role:'host',first_name:'Test',last_name:'Host',address:'Test Street 1, Sarajevo',email:'host-test@example.com',phone:'+387 61 123 456'});assert.equal(r.status,201);const host2=r.headers.get('Set-Cookie').split(';')[0];
+r=await call('/api/auth/register',{username:'host_test2',password:passwd,role:'host',first_name:'Test',last_name:'Host',address:'Test Street 1, Sarajevo',email:'host-test2@example.com',phone:'+387 61 123 456'});assert.equal(r.status,201);const host2=r.headers.get('Set-Cookie').split(';')[0];
 r=await call('/api/drafts',undefined,host2);assert.equal((await r.json()).drafts.length,0);
 const photos=['photo-1600596542815-ffad4c1539a9','photo-1522708323590-d24dbb6b0267'];
 r=await call('/api/drafts/update',{...draft,id,title:'Uređen privatni test',photos},host2);assert.equal(r.status,404);
