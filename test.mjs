@@ -18,3 +18,14 @@ r=await call('/icon-192.png');assert.equal(r.status,200);assert.equal(r.headers.
 r=await call('/offline.html');assert.equal(r.status,200);assert.match(await r.text(),/You’re offline/);
 const localeHtml=readFileSync(new URL('./index.html',import.meta.url),'utf8'),localeFn=new Function(localeHtml.slice(localeHtml.indexOf('const UI_LANG='),localeHtml.indexOf("let language='bs'"))+';return localizedCopy')();
 assert.equal(localeFn('Bled, Slovenija',0),'Bled, Slovenia');assert.equal(localeFn('Lokacija',1),'Standort');assert.equal(localeFn('€ 120 / noć',0),'€ 120 / night');assert.match(localeFn('Kamin,Parking,Wi-Fi',1),/Kamin|Parkplatz/);
+const destinationCode=html.slice(html.indexOf('// BEGIN DESTINATION SUGGESTIONS'),html.indexOf('// END DESTINATION SUGGESTIONS'));
+const normCode=html.slice(html.indexOf('const norm='),html.indexOf('// BEGIN DESTINATION SUGGESTIONS'));
+const searchDestinations=new Function(normCode+destinationCode+';return destinationSuggestions;')();
+assert.equal(searchDestinations('sara')[0].city,'Sarajevo');
+assert.equal(searchDestinations('zablj')[0].city,'Žabljak');
+assert.equal(searchDestinations('belgrade')[0].city,'Beograd');
+assert.equal(searchDestinations('monte')[0].city,'Crna Gora');
+assert.equal(searchDestinations('igrane',[{city:'Igrane',country:'Hrvatska'}])[0].city,'Igrane');
+assert.deepEqual(searchDestinations('zzzzzz'),[]);
+assert.match(html,/aria-controls="destinationOptions"/);
+console.log('Destination suggestions: prefix, aliases, diacritics, dynamic destinations and ARIA passed.');
