@@ -1,9 +1,9 @@
 name: Putovio regression
 on:
   push:
-    branches: [putovio-integrated-preview-2026-12-30]
+    branches: [main, putovio-integrated-preview-2026-12-30]
   pull_request:
-    branches: [putovio-integrated-preview-2026-12-30]
+    branches: [main, putovio-integrated-preview-2026-12-30]
 permissions:
   contents: read
 jobs:
