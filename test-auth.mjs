@@ -190,7 +190,7 @@ for(const section of ['overview','accounts','drafts','bookings','reviews','audit
 // v0.11 host verification and demo listing reports
 r=await call('/api/host-verification');assert.equal(r.status,401);
 r=await call('/api/host-verification',undefined,guest);assert.equal(r.status,403);
-r=await call('/api/host-verification',{legal_name:'Test Host',region:'Sarajevo',confirm:true},host);assert.equal(r.status,405);
+r=await call('/api/host-verification',{legal_name:'T',region:'Sarajevo',confirm:false},host);assert.equal(r.status,400);
 r=await call('/api/host-verification',{legal_name:'Test Host',region:'Sarajevo',note:'Izmišljeni testni podaci',confirm:true},host);assert.equal(r.status,201);
 r=await call('/api/host-verification',undefined,host);assert.equal((await r.json()).verification.status,'pending');
 r=await call('/api/admin?section=verification',undefined,admin);assert.equal(r.status,200);assert.equal((await r.json()).rows[0].status,'pending');
