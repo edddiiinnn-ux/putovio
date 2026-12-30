@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from './worker.mjs';
-const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
+const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql','0013_category_details.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
 const DB={async batch(statements){sql.exec('BEGIN');try{const out=[];for(const statement of statements)out.push(await statement.run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}},prepare(query){const st=sql.prepare(query);const wrap=(args=[])=>({bind:(...p)=>wrap(p),first:async()=>st.get(...args)||null,all:async()=>({results:st.all(...args)}),run:async()=>st.run(...args)});return wrap()}};
 const origin='https://preview.test';const call=(path,body,cookie='',from=origin)=>worker.fetch(new Request(origin+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{Origin:from,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)}),{DB});
 const passwd='Unique-Test-Only-2026!';
@@ -11,7 +11,7 @@ r=await call('/api/me',undefined,host);assert.equal((await r.json()).user.role,'
 const draft={title:'Test kuća',city:'Test',country:'Bosna i Hercegovina',type:'Kuća',guests:3,price:80,amenities:'wifi',description:'Test only'};
 r=await call('/api/drafts',draft);assert.equal(r.status,401);
 r=await call('/api/drafts',draft,host,'https://evil.test');assert.equal(r.status,403);
-r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(id).publication_status,'draft');assert.equal(sql.prepare('SELECT category_key FROM preview_drafts WHERE id=?').get(id).category_key,'stan-na-dan');
+r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(id).publication_status,'draft');assert.equal(sql.prepare('SELECT category_key FROM preview_drafts WHERE id=?').get(id).category_key,'stan-na-dan');assert.equal(JSON.parse(sql.prepare('SELECT category_details FROM preview_drafts WHERE id=?').get(id).category_details).minimum_months,1);
 r=await call('/api/drafts',undefined,host);assert.equal((await r.json()).drafts.length,1);
 r=await call('/api/auth/register',{username:'host_test2',password:passwd,role:'host'});assert.equal(r.status,201);const host2=r.headers.get('Set-Cookie').split(';')[0];
 r=await call('/api/drafts',undefined,host2);assert.equal((await r.json()).drafts.length,0);
