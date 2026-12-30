@@ -121,9 +121,19 @@ r=await call(thread,undefined,guest);msgs=(await r.json()).messages;assert.equal
 r=await call('/api/test-bookings',undefined,guest);assert.equal((await r.json()).requests.find(x=>x.id===booking1).unread,1);
 for(let i=0;i<11;i++){r=await call('/api/test-messages',{id:booking1,body:'Test limit '+i},guest);assert.equal(r.status,201)}
 r=await call('/api/test-messages',{id:booking1,body:'Over limit'},guest);assert.equal(r.status,429);
+r=await call('/api/dashboard');assert.equal(r.status,401);
+r=await call('/api/dashboard',undefined,host);assert.equal(r.status,200);let dash=await r.json();assert.equal(dash.role,'host');assert.deepEqual(dash.stats,{total:2,pending:0,accepted:1,declined:1,unread:11,drafts:1});assert.equal(dash.recent.length,2);
+r=await call('/api/dashboard',undefined,host2);dash=await r.json();assert.deepEqual(dash.stats,{total:0,pending:0,accepted:0,declined:0,unread:0,drafts:0});assert.deepEqual(dash.recent,[]);
+r=await call('/api/dashboard',undefined,guest);dash=await r.json();assert.equal(dash.role,'guest');assert.equal(dash.stats.total,1);assert.equal(dash.stats.unread,1);assert.equal(dash.stats.drafts,0);assert.equal(dash.recent[0].id,booking1);
+r=await call('/api/dashboard',undefined,guest2);dash=await r.json();assert.equal(dash.stats.total,1);assert.equal(dash.stats.unread,0);assert.equal(dash.recent[0].id,booking2);
+r=await call('/api/test-bookings?filter=accepted',undefined,host);assert.deepEqual((await r.json()).requests.map(x=>x.id),[accepted]);
+r=await call('/api/test-bookings?filter=declined',undefined,host);assert.deepEqual((await r.json()).requests.map(x=>x.id),[loser]);
+r=await call('/api/test-bookings?filter=unread',undefined,guest);assert.deepEqual((await r.json()).requests.map(x=>x.id),[booking1]);
+r=await call('/api/test-bookings?filter=unread',undefined,guest2);assert.deepEqual((await r.json()).requests,[]);
+r=await call('/api/test-bookings?filter=invalid',undefined,host);assert.equal(r.status,400);
 r=await call('/api/auth/login',{username:'host_test',password:'Wrong-pass-123'});assert.equal(r.status,401);
 r=await call('/api/auth/login',{username:'host_test',password:passwd});assert.equal(r.status,200);
 r=await call('/api/drafts/delete',{id},host);assert.equal(r.status,200);assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_availability WHERE draft_id=?').get(id).n,0);assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_booking_messages WHERE booking_id=?').get(booking1).n,0);r=await call('/api/drafts',undefined,host);assert.equal((await r.json()).drafts.length,0);
 r=await call('/api/auth/logout',{},host);assert.equal(r.status,200);r=await call('/api/me',undefined,host);assert.equal((await r.json()).user,null);
 r=await call('/api/listings');const publicListings=(await r.json()).listings;assert.equal(publicListings.length,8);assert.ok(!publicListings.some(x=>x.id===id));r=await call('/api/drafts/publish',{id},host);assert.equal(r.status,405);
-console.log('Auth integration: registration, sessions, roles, ownership, CSRF, login, logout, calendar ranges, iCal import/export, source isolation, booking quotes, atomic acceptance, overlap protection, private messages, unread, rate limits, and demo listings passed.');
+console.log('Auth integration: registration, sessions, roles, ownership, CSRF, login, logout, calendar ranges, iCal import/export, source isolation, booking quotes, atomic acceptance, overlap protection, private messages, unread, rate limits, role dashboard metrics, filtered requests, and demo listings passed.');

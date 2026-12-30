@@ -1,4 +1,4 @@
-# PUTOVIO — razvojni prototip v0.7
+# PUTOVIO — razvojni prototip v0.8
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -27,6 +27,9 @@ Migracija 0005 dodaje privatne pozivnice i testne zahtjeve. Domaćin generiše n
 
 ## Privatne testne poruke (v0.7)
 Migracija 0006 dodaje razgovor po testnom zahtjevu. Samo njegov gost i vlasnik nacrta mogu slati i čitati poruke; server provjerava uloge i vlasništvo pri svakom pristupu. Poruke su običan tekst do 1000 znakova, prikazuju se bez interpretacije HTML-a, trajno su spremljene u D1 i mogu se osvježiti ručno. Broj nepročitanih poruka se prikazuje u listi zahtjeva; potvrda čitanja obuhvata samo učitane poruke drugog učesnika. Ograničenje je 12 poruka u minuti po učesniku i razgovoru, do 200 poruka po razgovoru. Nema datoteka, push/email obavijesti, WebSocket-a ili novih servisa. Nema end-to-end enkripcije; koristiti isključivo izmišljeni testni sadržaj, bez ličnih i platnih podataka.
+ 
+## Kontrolne ploče (v0.8)
+Odvojeni paneli domaćina i gosta s pregledom broja testnih zahtjeva, prihvaćenih, onih na čekanju i nepročitanih poruka (izračun iz D1, samo za prijavljeni račun). Domaćin ima privatne nacrte s pretragom po nazivu/gradu, uređivanjem, kalendarom i testnom šifrom. Gost pristupa svojim testnim zahtjevima, porukama i lokalno sačuvanim demo smještajima. Prikaz do pet nedavnih zahtjeva, filteri statusa i nepročitanih poruka (do 100 najnovijih po filteru), bez novih baza, servisa ili javnih oglasa.
  
 ## Prioriteti prije pravog lansiranja
 1. GitHub repo ostaje javan po odluci vlasnika, bez tajni i privatne konfiguracije. Automatizovati testove/deploy samo na PUTOVIO dev resurse.
