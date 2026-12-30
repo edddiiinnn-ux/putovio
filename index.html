@@ -35,6 +35,39 @@
   #cards .card:hover{transform:none}
   #cards .card:hover .pic img{transform:none}
 }
+
+/* Marketplace UX pass 2: structured listing detail */
+.modalbody .detail-gallery{margin:0 0 22px;grid-template-columns:minmax(0,1fr) 118px;align-items:stretch}
+.modalbody .detail-gallery:has(.modalpic:only-child){grid-template-columns:1fr}
+.modalbody .detail-gallery .modalpic{height:clamp(240px,38vw,430px);border-radius:18px}
+.modalbody .detail-thumbs{grid-template-rows:repeat(3,minmax(0,1fr));gap:9px}
+.modalbody .detail-thumb{min-height:0;border-radius:12px}
+.modalbody .detail-thumb img{min-height:0}
+.modalbody .detail-intro{padding:2px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.modalbody .detail-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:var(--green);margin:0 0 5px}
+.modalbody .detail-intro h2{font-size:clamp(25px,3vw,34px);line-height:1.15;margin:0 0 7px}
+.modalbody .detail-location{font-size:14px;margin:0}
+.modalbody .detail-copy h3{font-size:18px;margin:18px 0 8px}
+.modalbody .detail-description{font-size:15px;line-height:1.7;color:var(--ink);white-space:pre-line}
+.modalbody .amenity-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.modalbody .amenity-chip{padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;color:var(--ink)}
+.modalbody .detail-booking{align-self:start;position:sticky;top:12px;padding:20px;border-radius:18px;background:#fff;box-shadow:0 8px 28px #172d2810}
+.modalbody .detail-price{font-size:25px;letter-spacing:-.5px;margin:0 0 14px}
+.modalbody .detail-booking-form label{display:block;font-size:12px;font-weight:750;color:var(--ink);margin:10px 0}
+.modalbody .detail-booking-form input,.modalbody .detail-booking-form select{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:6px}
+.modalbody .detail-booking-form .bookingrow{padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+.modalbody .detail-booking-form .bookingrow strong{font-weight:800}
+.modalbody .detail-booking-form button{border-radius:11px;min-height:46px}
+.modalbody .host-info{margin-top:22px;border-radius:15px;padding:17px}
+@media(max-width:760px){
+ .modalbody{padding:18px}
+ .modalbody .detail-gallery{grid-template-columns:1fr;gap:8px}
+ .modalbody .detail-gallery .modalpic{height:230px}
+ .modalbody .detail-thumbs{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:76px}
+ .modalbody .detail-booking{position:static}
+ .modalbody .modalgrid{grid-template-columns:1fr;gap:14px}
+ .modalbody .detail-intro h2{font-size:26px}
+}
 </style></head><body>
 <header class="top"><div class="wrap nav"><a class="brand" href="/" aria-label="Putovio početna"><span class="logo">p↗</span>putovio<span style="color:#5d8b50">.</span></a><nav class="navlinks"><a href="#smjestaji">Istraži smještaje</a><a href="#listingMap">Mapa</a><button class="textbtn" id="favorites"><span>♡</span> Sačuvano <b id="favCount">0</b></button><button class="textbtn" id="accountBtn">Moj račun</button><button class="btn" id="hostTop">Objavi smještaj ↗</button></nav></div></header>
 <div class="demo">Razvojni pregled · svi oglasi i cijene su primjeri, a rezervacije su simulirane.</div>
@@ -76,7 +109,38 @@ function makeCard(x){let c=el('article','card'),p=el('div','pic'),im=el('img');i
 function showModal(){modal.classList.toggle('dashboard-view',!!body.querySelector('.dashboard-shell'));if(!modal.open)modal.showModal();modal.scrollTop=0}
 function closeButton(){let b=el('button','close','×');b.setAttribute('aria-label','Zatvori');b.onclick=()=>modal.close();return b}
 function hostProfile(x){const related=rows.filter(item=>item.city===x.city&&item.country===x.country&&item.id!==x.id),panel=el('section','host-profile'),avatar=el('div','host-avatar','D');avatar.setAttribute('aria-hidden','true');panel.append(avatar,el('h2','','Domaćin demo profila'),el('p','muted','Informativni profil · testni sadržaj'),el('p','', 'Ovaj profil je prikazan kao primjer izgleda javne stranice domaćina. Identitet, verifikacija i kontakt nisu stvarni niti povezani.'),(()=>{const stats=el('div','host-profile-stats');stats.append(el('span','','Oglas: '+x.city+', '+x.country),el('span','','Putovio provizija: 0 €'),el('span','','Demo profil'));return stats})());body.replaceChildren(closeButton(),panel);if(related.length){const section=el('section','host-listings');section.append(el('h3','','Još smještaja u ovoj destinaciji'),el('div','cards'));section.querySelector('.cards').replaceChildren(...related.map(makeCard));body.append(section)}else body.append(el('div','empty','Trenutno nema drugih demo oglasa ove destinacije.'));const back=el('button','btn outline','Nazad na smještaj');back.onclick=()=>detail(x);body.append(back);showModal()}
-function detail(x){body.replaceChildren(closeButton());const gallery=el('div','detail-gallery'),im=el('img','modalpic');im.src=photo(x.photo,1200);im.alt='Ilustrativna fotografija smještaja';const thumbs=el('div','detail-thumbs'),galleryPhotos=[x.photo,...TEST_PHOTOS.filter(p=>p!==x.photo)].slice(0,4);galleryPhotos.slice(1).forEach((p,i)=>{const b=el('button','detail-thumb'+(i===0?' active':'')),pic=el('img');b.type='button';pic.src=photo(p,360);pic.alt='Ilustrativna fotografija '+(i+2);b.append(pic);b.setAttribute('aria-label','Prikaži fotografiju '+(i+2));b.onclick=()=>{im.src=photo(p,1200);im.alt='Ilustrativna fotografija '+(i+2);thumbs.querySelectorAll('.detail-thumb').forEach(t=>t.classList.remove('active'));b.classList.add('active')};thumbs.append(b)});gallery.append(im,thumbs);body.append(gallery,el('h2','',x.title),el('p','',x.city+', '+x.country+' · '+x.guests+' gostiju'));let grid=el('div','modalgrid'),left=el('div'),right=el('div','panel');left.append(el('h3','','O smještaju'),el('p','',x.description),el('h3','','Sadržaji'),el('p','',x.amenities||'Nije navedeno'),(()=>{const card=el('div','host-info'),heading=el('strong','','Informacije o domaćinu'),note=el('p','','Profil domaćina (demo) — detalji i kontakt nisu stvarni.'),button=el('button','btn outline host-profile-btn','Pogledaj profil domaćina');button.type='button';button.onclick=()=>hostProfile(x);card.append(heading,note,button);return card})(),el('div','notice','Primjer oglasa. Fotografije su ilustrativne, a datum nije provjeren u stvarnom kalendaru.'));let price=el('h3','',money(x.price)+priceUnit(x)),form=el('form');form.innerHTML='<label>Dolazak <input type="date" name="a" required></label><label>Odlazak <input type="date" name="b" required></label><label>Broj gostiju <select name="g" required></select></label>';for(let i=1;i<=x.guests;i++)form.elements.g.add(new Option(i+' gostiju',i));form.elements.g.value=Math.min(+q('#guests').value,x.guests);form.elements.a.value=q('#arrival').value;form.elements.b.value=q('#departure').value;let calc=el('div','bookingrow'),label=el('span','','Ukupno'),amount=el('strong','','—');calc.append(label,amount);let fee=el('div','bookingrow');fee.append(el('span','','Provizija Putovio'),el('strong','','0 €'));let submit=el('button','btn','Simuliraj upit domaćinu');submit.type='submit';form.append(calc,fee,submit);function calcPrice(){let n=(Date.parse(form.elements.b.value)-Date.parse(form.elements.a.value))/86400000;if(n>0){const longTerm=x.category_key==='stanovi-dugorocno',units=longTerm?Math.ceil(n/30):n;amount.textContent=money(units*x.price)+' ('+units+(longTerm?' mjeseci':' noći')+')'}else amount.textContent='—';return n}form.oninput=calcPrice;form.onsubmit=e=>{e.preventDefault();if(!(calcPrice()>0)){toast('Odlazak mora biti nakon dolaska.');return}modal.close();toast('Demo upit je simuliran. Ništa nije poslano niti rezervisano.')};calcPrice();right.append(price,form);grid.append(left,right);if(x.id&&!x.id.startsWith('draft-')){const report=el('button','btn outline','Prijavi demo oglas'),reportNote=el('p','small');report.onclick=async()=>{if(!account){auth();return}if(account.role!=='guest'){toast('Prijava oglasa dostupna testnom računu gosta.');return}const reason=prompt('Razlog: fraudulent (sumnja na prevaru), inaccurate (netačan), inappropriate (neprimjeren), unavailable (nedostupan), other (drugo)');if(!reason)return;const details=prompt('Dodatni detalji (opcionalno, bez ličnih podataka)')||'';report.disabled=true;try{await api('/api/listing-reports',{listing_id:x.id,reason:reason.trim().toLowerCase(),details});reportNote.textContent='Testna prijava je zabilježena.'}catch(err){reportNote.textContent=err.message;report.disabled=false}};left.append(report,reportNote)}body.append(grid);showModal()}
+function detail(x){
+body.replaceChildren(closeButton());
+const gallery=el('div','detail-gallery'),galleryPhotos=Array.isArray(x.photos)&&x.photos.length?x.photos.filter(Boolean):[x.photo].filter(Boolean);
+if(galleryPhotos.length){
+ const im=el('img','modalpic');im.src=photo(galleryPhotos[0],1200);im.alt='Fotografija smještaja';gallery.append(im);
+ if(galleryPhotos.length>1){
+  const thumbs=el('div','detail-thumbs');
+  galleryPhotos.slice(1,5).forEach((p,i)=>{const b=el('button','detail-thumb'),pic=el('img');b.type='button';pic.src=photo(p,360);pic.alt='Fotografija smještaja '+(i+2);b.append(pic);b.setAttribute('aria-label','Prikaži fotografiju '+(i+2));b.onclick=()=>{im.src=photo(p,1200);im.alt='Fotografija smještaja '+(i+2);thumbs.querySelectorAll('.detail-thumb').forEach(t=>t.classList.remove('active'));b.classList.add('active')};thumbs.append(b)});
+  gallery.append(thumbs);
+ }
+ body.append(gallery);
+}else body.append(el('div','empty','Fotografije ovog smještaja još nisu dodane.'));
+const intro=el('div','detail-intro');intro.append(el('p','detail-kicker',categoryName(x.category_key)+' · '+x.type),el('h2','',x.title),el('p','detail-location',x.city+', '+x.country+' · Do '+x.guests+' gostiju'));body.append(intro);
+let grid=el('div','modalgrid'),left=el('div','detail-copy'),right=el('div','panel detail-booking');
+left.append(el('h3','','O smještaju'),el('p','detail-description',x.description||'Opis smještaja još nije unesen.'),el('h3','','Sadržaji'));
+const amenityList=String(x.amenities||'').split(',').map(a=>a.trim()).filter(Boolean);
+if(amenityList.length){const chips=el('div','amenity-chips');amenityList.forEach(a=>chips.append(el('span','amenity-chip',a)));left.append(chips)}else left.append(el('p','muted','Domaćin još nije naveo sadržaje.'));
+const hostCard=el('div','host-info'),heading=el('strong','','Informacije o domaćinu'),note=el('p','','Profil domaćina (demo) — identitet i kontakt nisu stvarni niti potvrđeni.'),hostButton=el('button','btn outline host-profile-btn','Pogledaj profil domaćina');hostButton.type='button';hostButton.onclick=()=>hostProfile(x);hostCard.append(heading,note,hostButton);
+left.append(hostCard,el('div','notice','Razvojni primjer oglasa. Cijena i dostupnost nisu potvrđene, a upit se ne šalje stvarnom domaćinu.'));
+let price=el('h3','detail-price',money(x.price)+priceUnit(x)),form=el('form','detail-booking-form');
+form.innerHTML='<label>Dolazak<input type="date" name="a" required></label><label>Odlazak<input type="date" name="b" required></label><label>Broj gostiju<select name="g" required></select></label>';
+for(let i=1;i<=x.guests;i++)form.elements.g.add(new Option(i+' gostiju',i));
+form.elements.g.value=Math.min(+q('#guests').value,x.guests);form.elements.a.value=q('#arrival').value;form.elements.b.value=q('#departure').value;
+let calc=el('div','bookingrow'),label=el('span','','Ukupno'),amount=el('strong','','—');calc.append(label,amount);
+let fee=el('div','bookingrow');fee.append(el('span','','Provizija Putovio'),el('strong','','0 €'));
+let submit=el('button','btn','Simuliraj upit domaćinu');submit.type='submit';form.append(calc,fee,submit);
+function calcPrice(){let n=(Date.parse(form.elements.b.value)-Date.parse(form.elements.a.value))/86400000;if(n>0){const longTerm=x.category_key==='stanovi-dugorocno',units=longTerm?Math.ceil(n/30):n;amount.textContent=money(units*x.price)+' ('+units+(longTerm?' mjeseci':' noći')+')'}else amount.textContent='—';return n}
+form.oninput=calcPrice;form.onsubmit=e=>{e.preventDefault();if(!(calcPrice()>0)){toast('Odlazak mora biti nakon dolaska.');return}modal.close();toast('Demo upit je simuliran. Ništa nije poslano niti rezervisano.')};
+calcPrice();right.append(price,form);grid.append(left,right);
+if(x.id&&!x.id.startsWith('draft-')){const report=el('button','btn outline','Prijavi demo oglas'),reportNote=el('p','small');report.onclick=async()=>{if(!account){auth();return}if(account.role!=='guest'){toast('Prijava oglasa dostupna testnom računu gosta.');return}const reason=prompt('Razlog: fraudulent (sumnja na prevaru), inaccurate (netačan), inappropriate (neprimjeren), unavailable (nedostupan), other (drugo)');if(!reason)return;const details=prompt('Dodatni detalji (opcionalno, bez ličnih podataka)')||'';report.disabled=true;try{await api('/api/listing-reports',{listing_id:x.id,reason:reason.trim().toLowerCase(),details});reportNote.textContent='Testna prijava je zabilježena.'}catch(err){reportNote.textContent=err.message;report.disabled=false}};left.append(report,reportNote)}
+body.append(grid);showModal()
+}
 function imageTile(id){const im=el('img');im.src=photo(id,360);im.alt='Ilustrativna testna fotografija';im.loading='lazy';return im}
 function privatePreview(x,back){body.replaceChildren(closeButton(),el('div','notice','PRIVATNI PREGLED · nije javni oglas · bez rezervacija'));const list=x.photos||[];if(list.length){const hero=el('img','modalpic');hero.src=photo(list[0],1200);hero.alt='Glavna testna fotografija';body.append(hero);const thumbs=el('div','preview-thumbs');list.forEach((id,i)=>{const b=el('button');b.type='button';b.setAttribute('aria-label','Prikaži fotografiju '+(i+1));b.setAttribute('aria-pressed',i===0);b.append(imageTile(id));b.onclick=()=>{hero.src=photo(id,1200);for(const child of thumbs.children)child.setAttribute('aria-pressed',child===b)};thumbs.append(b)});body.append(thumbs)}else body.append(el('div','empty','Nema testnih fotografija'));body.append(el('h2','',x.title),el('p','',x.city+', '+x.country+' · '+x.type+' · '+x.guests+' gostiju'));const grid=el('div','modalgrid'),left=el('div'),right=el('div','panel');left.append(el('h3','','O smještaju'),el('p','',x.description),el('h3','','Sadržaji'),el('p','',x.amenities||'Nije navedeno'));right.append(el('h3','',money(x.price)+priceUnit(x)),el('p','','Provizija Putovio: 0 €'),el('p','','Rezervacije nisu dostupne u privatnom pregledu.'));grid.append(left,right);const b=el('button','btn outline','Nazad');b.onclick=back;body.append(grid,b);showModal()}
 function host(existing=null){if(!account){auth();return}if(account.role!=='host'){toast('Za nacrte je potreban testni račun domaćina.');return}const editing=!!existing?.id;let selected=[...(existing?.photos||[])];body.replaceChildren(closeButton(),el('h2','',editing?'Uredi privatni nacrt':'Novi privatni nacrt'),el('p','','Samo testni podaci. Nacrt nije javno objavljen.'));
