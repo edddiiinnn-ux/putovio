@@ -1,0 +1,1 @@
+ALTER TABLE preview_drafts ADD COLUMN photos TEXT NOT NULL DEFAULT '[]';

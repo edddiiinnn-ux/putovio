@@ -1,4 +1,4 @@
-# PUTOVIO — razvojni prototip v0.2
+# PUTOVIO — razvojni prototip v0.3
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -14,7 +14,7 @@ Preview: https://putovio-preview.edddiiinnn.workers.dev/
 - Migracija 0001_demo.sql stvara razvojnu tabelu i 8 izmišljenih oglasa. Nije namijenjena produkciji.
 
 ## Stanje
-Oglasi iz D1 se čitaju putem /api/listings. Filteri, omiljeni, kalkulator i nacrt oglasa su funkcionalni. Favoriti i anonimni nacrti žive u lokalnom pregledniku. Registrirani testni domaćini mogu spremiti privatne nacrte u D1, pregledati ih i ukloniti. Migracija 0002 uvodi testne račune, sesije, ograničenje pokušaja prijave i privatne nacrte. Lozinke se obrađuju PBKDF2 sa solju, a sesije koriste HttpOnly/Secure/SameSite kolačiće. Ne koristiti stvarne ili ponovo korištene lozinke; nedostaju provjera emaila, oporavak računa i produkcijsko sigurnosno testiranje. Upit je simuliran i ne šalje poruke; datumi nisu kontrolisani kalendarom. Fotografije su ilustrativne s Unsplash CDN-a, nisu provjerene fotografije konkretnih smještaja. Noindex je uključen ali nije zaštita pristupa. Nema stvarnih ličnih podataka ni plaćanja.
+Oglasi iz D1 se čitaju putem /api/listings. Filteri, omiljeni, kalkulator i nacrt oglasa su funkcionalni. Favoriti i raniji anonimni nacrti žive u lokalnom pregledniku. Za nove privatne nacrte potreban je testni račun domaćina. Registrirani testni domaćini mogu spremiti privatne nacrte u D1, uređivati ih, pregledati iz perspektive gosta i ukloniti. Migracija 0003 dodaje uređenu listu do šest ilustrativnih fotografija iz fiksne testne galerije; prva je naslovna. Nema uploada stvarnih fotografija, novih plaćenih servisa niti javne objave. Migracija 0002 uvodi testne račune, sesije, ograničenje pokušaja prijave i privatne nacrte. Lozinke se obrađuju PBKDF2 sa solju, a sesije koriste HttpOnly/Secure/SameSite kolačiće. Ne koristiti stvarne ili ponovo korištene lozinke; nedostaju provjera emaila, oporavak računa i produkcijsko sigurnosno testiranje. Upit je simuliran i ne šalje poruke; datumi nisu kontrolisani kalendarom. Fotografije su ilustrativne s Unsplash CDN-a, nisu provjerene fotografije konkretnih smještaja. Noindex je uključen ali nije zaštita pristupa. Nema stvarnih ličnih podataka ni plaćanja.
 
 ## Prioriteti prije pravog lansiranja
 1. GitHub repo ostaje javan po odluci vlasnika, bez tajni i privatne konfiguracije. Automatizovati testove/deploy samo na PUTOVIO dev resurse.
