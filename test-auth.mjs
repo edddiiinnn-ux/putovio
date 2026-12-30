@@ -245,6 +245,42 @@ r=await call('/api/listing-view',view,guest);assert.equal(r.status,200);assert.e
 r=await call('/api/listing-view',view,guest);assert.equal(r.status,200);assert.equal((await r.json()).tracked,false);
 r=await call('/api/dashboard',undefined,host);assert.equal(r.status,200);const mergedDash=await r.json();assert.equal(mergedDash.hostMetrics.views30d,1);assert.ok(mergedDash.hostMetrics.monthly.some(x=>x.month===new Date().toISOString().slice(0,7)&&x.requests>=2));
 console.log('Integrated public booking, guest withdrawal, host acceptance, monthly pricing, view deduplication and dashboard analytics passed.');
+
+// Activation safety regression: draft/pause media privacy, future-only booking and approval guard.
+const hostId=(await (await call('/api/me',undefined,host)).json()).user.id;
+const photoKey='listing-photos/'+hostId+'/'+crypto.randomUUID(),photoPath='/media/listing/'+photoKey.slice('listing-photos/'.length);
+const fakeMedia={get:async key=>key===photoKey?{body:new Uint8Array([1,2,3]),httpMetadata:{contentType:'image/png'}}:null};
+const mediaCall=(cookie='')=>worker.fetch(new Request(origin+photoPath,{headers:cookie?{Cookie:cookie}:{}}),{DB,MEDIA:fakeMedia});
+const newDraft={...draft,title:'Privacy activation regression',category_key:'stan-na-dan',photos:[photoKey]};
+r=await call('/api/drafts',newDraft,host);assert.equal(r.status,201);const privacyId=(await r.json()).id;
+assert.equal((await mediaCall()).status,404);assert.equal((await mediaCall(guest)).status,404);assert.equal((await mediaCall(host)).status,200);assert.equal((await mediaCall(admin)).status,200);
+r=await call('/api/drafts/submit',{id:privacyId},host);assert.equal(r.status,200);assert.equal((await mediaCall()).status,404);
+r=await call('/api/admin/moderate',{id:privacyId,action:'approve_listing'},admin);assert.equal(r.status,200);assert.equal((await mediaCall()).status,200);assert.match((await mediaCall()).headers.get('Cache-Control'),/no-store/);
+r=await call('/api/bookings/quote',{id:privacyId,start:'2020-01-01',end:'2020-01-03',guests:2},guest);assert.equal(r.status,400);
+const period2={id:privacyId,start:'2099-08-10',end:'2099-08-12',guests:2,expectedTotal:160};
+r=await call('/api/bookings/request',period2,guest);assert.equal(r.status,201);const pendingSafety=(await r.json()).id;
+r=await call('/api/admin/moderate',{id:privacyId,action:'pause'},admin);assert.equal(r.status,200);assert.equal((await mediaCall()).status,404);assert.equal((await mediaCall(host)).status,200);
+r=await call('/api/test-bookings/decide',{id:pendingSafety,status:'accepted'},host);assert.equal(r.status,409);
+r=await call('/api/admin/moderate',{id:pendingSafety,action:'admin_accept_booking'},admin);assert.equal(r.status,409);
+r=await call('/api/admin/moderate',{id:privacyId,action:'restore_draft'},admin);assert.equal(r.status,200);assert.equal((await mediaCall()).status,200);
+r=await call('/api/drafts/update',{...newDraft,id:privacyId,title:'Revised activation regression'},host);assert.equal(r.status,200);
+assert.equal((await mediaCall()).status,404);
+r=await call('/api/test-bookings/decide',{id:pendingSafety,status:'accepted'},host);assert.equal(r.status,409);
+r=await call('/api/admin/moderate',{id:pendingSafety,action:'admin_accept_booking'},admin);assert.equal(r.status,409);
+r=await call('/api/drafts/submit',{id:privacyId},host);assert.equal(r.status,200);
+r=await call('/api/admin/moderate',{id:privacyId,action:'approve_listing'},admin);assert.equal(r.status,200);
+r=await call('/api/admin/moderate',{id:pendingSafety,action:'admin_accept_booking'},admin);assert.equal(r.status,200);
+r=await call('/api/drafts/delete',{id:privacyId},host);assert.equal(r.status,200);
+assert.equal((await mediaCall()).status,404);
+console.log('Activation regression: private/pending/paused/deleted media, owner/admin access, past-date rejection and host/admin acceptance gating passed.');
 r=await call('/api/auth/logout',{},host);assert.equal(r.status,200);r=await call('/api/me',undefined,host);assert.equal((await r.json()).user,null);
 r=await call('/api/listings');const publicListings=(await r.json()).listings;assert.equal(publicListings.length,9);assert.ok(publicListings.some(x=>x.id===approvalDraft));assert.ok(!publicListings.some(x=>x.id===id||x.id===rejectedDraft));r=await call('/api/drafts/publish',{id},host);assert.equal(r.status,405);
 console.log('Auth integration: registration, sessions, roles, ownership, CSRF, login, logout, calendar ranges, iCal import/export, source isolation, booking quotes, atomic acceptance, overlap protection, private messages, unread, rate limits, role dashboard metrics, filtered requests, completed-stay reviews, rating averages, owner replies, and demo listings passed.');
+
+// A suspended owner cannot keep a public listing visible or receive new bookings.
+r=await call('/api/admin/moderate',{id:hostId,action:'suspend'},admin);assert.equal(r.status,200);
+r=await call('/api/listings');assert.ok(!(await r.json()).listings.some(x=>x.id===approvalDraft));
+r=await call('/api/bookings/quote',{...direct,start:'2099-09-01',end:'2099-09-03'},guest);assert.equal(r.status,404);
+r=await call('/api/admin/moderate',{id:hostId,action:'restore_account'},admin);assert.equal(r.status,200);
+r=await call('/api/listings');assert.ok((await r.json()).listings.some(x=>x.id===approvalDraft));
+console.log('Suspended-host visibility and booking access passed.');
