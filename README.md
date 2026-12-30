@@ -62,3 +62,13 @@ Demo kataloška pretraga podržava lokaciju (grad/država/naziv), državu, vrstu
 - Gosti prenose datume i broj gostiju sa pretrage na detalje oglasa. Odobreni oglasi imaju provjeru dostupnosti i cijene bez računa; stvarni testni upit i dalje zahtijeva autentificirani račun gosta.
 - Nakon prijave s detalja oglasa klijent ponovno provjerava cijenu i dostupnost; korisnik eksplicitno potvrđuje slanje. Potvrda upita prikazuje status i vodi do razgovora ili pregleda upita.
 - Nema novih D1 migracija ili produkcijske registracije / plaćanja.
+
+### v0.30 — Growth, sezonske cijene, prijava i SEO
+
+- D1 migracija `0016_growth.sql`: sezonske cijene (do šest nepreklapajućih perioda, završni datum nije uključen), sedmični i mjesečni popust (0–50%, 7/30 noći, ne sabiraju se), provjereni identiteti, jednokratni pristupni linkovi i red za transakcijske e-mailove. Obračun se radi na serveru, cijena se ponovo provjerava pri slanju upita; mjesečni najam zadržava raniji obračun. Postojeći testni računi ostaju dostupni.
+- Čarobnjak za izradu oglasa: osnovni podaci, cijena i opis, fotografije i pregled.
+- Jezik BS/EN/DE na javnom sučelju i glavnim korisničkim tokovima; sadržaj oglasa koji unese domaćin ostaje na izvornom jeziku. Administracija i dio detaljnih statusa/poruka još su na bosanskom.
+- SEO: postojeće pojedinačne meta oznake i strukturirani podaci, /sitemap.xml samo s aktivnim odobrenim oglasima, 404 za nepostojeći ili neodobreni oglas. Preview namjerno ostaje noindex; tek na produkcijskoj domeni uključiti indeksiranje, ažurirati robots.txt i canonical, te dodati Search Console.
+- E-mail: konfigurirati verificiranu Putovio domenu u Cloudflare Email Sending, dodati binding `EMAIL` (send_email), `EMAIL_FROM` i `APP_ORIGIN` (HTTPS origin bez završne kose crte). Prijava putem jednokratnog e-mail linka; token se čuva hashiran i ističe za 15 minuta. Bez bindinga forma jasno kaže da nije aktivna. Ne koristiti osobni Gmail za slanje korisničkih obavijesti.
+- Google: napraviti OAuth Web client u Google Cloud Console, dodati točan redirect URI `APP_ORIGIN/api/auth/google/callback`, konfigurirati `GOOGLE_CLIENT_ID`, tajni `GOOGLE_CLIENT_SECRET` kao Worker secret i `APP_ORIGIN`. OAuth state, jednokratna provjera, PKCE i Google-verified email. Nema lažne prijave bez konfiguracije.
+- Obavijesti: red se puni automatski za nove upite, odgovore i poruke; podsjetnik na jedan neodgovoreni upit nakon 24 sata. Scheduled handler obrađuje do 30 dospjelih e-mailova po izvršenju, s najviše 5 pokušaja. Potrebno je konfigurirati cron i SMTP/provider binding prije stvarne isporuke. Isporuka je testirana s mock bindingom, ne na stvarne adrese.
