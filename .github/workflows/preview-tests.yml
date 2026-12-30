@@ -7,6 +7,7 @@ on:
       - putovio-v0.12-advanced-search-filters
       - putovio-listing-approval-workflow
       - putovio-admin-dashboard-v1
+      - preview-merge-v031-pr29-pr30
   pull_request:
     branches:
       - main
