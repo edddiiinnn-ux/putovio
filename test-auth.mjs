@@ -405,3 +405,8 @@ try{
 }finally{globalThis.fetch=realFetch}
 assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(),[]);
 console.log('v0.34: child rates, contact code verification (mock providers), privacy, calendar URL allowlist, failed sync retains blocks and private token revocation passed.');
+const savedBackup=new Map(),mediaKey='listing-photos/test/asset';
+const fakeMediaBackup={list:async()=>({objects:[{key:mediaKey,etag:'e1'}],truncated:false}),get:async()=>({body:'fake-photo',etag:'e1',httpMetadata:{contentType:'image/png'}})};
+const fakeBackup={get:async key=>savedBackup.has(key)?{json:async()=>JSON.parse(savedBackup.get(key).body)}:null,head:async key=>savedBackup.has(key)?{...savedBackup.get(key).metadata,uploaded:new Date()}:null,put:async(key,body,metadata)=>{savedBackup.set(key,{body,metadata})}};
+let mediaJob;await worker.scheduled({}, {DB,MEDIA:fakeMediaBackup,BACKUP:fakeBackup}, {waitUntil:p=>{mediaJob=p}});await mediaJob;assert.equal(savedBackup.get('media/'+mediaKey).body,'fake-photo');assert.ok(savedBackup.has('state/media-scan.json'));
+console.log('Media backup simulation and checkpoint passed.');

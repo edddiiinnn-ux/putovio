@@ -16,3 +16,5 @@ r=await call('/manifest.webmanifest');assert.equal(r.status,200);const mf=await 
 r=await call('/sw.js');assert.equal(r.status,200);assert.match(await r.text(),/e.request.mode!=='navigate'/);
 r=await call('/icon-192.png');assert.equal(r.status,200);assert.equal(r.headers.get('Content-Type'),'image/png');
 r=await call('/offline.html');assert.equal(r.status,200);assert.match(await r.text(),/You’re offline/);
+const localeHtml=readFileSync(new URL('./index.html',import.meta.url),'utf8'),localeFn=new Function(localeHtml.slice(localeHtml.indexOf('const UI_LANG='),localeHtml.indexOf("let language='bs'"))+';return localizedCopy')();
+assert.equal(localeFn('Bled, Slovenija',0),'Bled, Slovenia');assert.equal(localeFn('Lokacija',1),'Standort');assert.equal(localeFn('€ 120 / noć',0),'€ 120 / night');assert.match(localeFn('Kamin,Parking,Wi-Fi',1),/Kamin|Parkplatz/);
