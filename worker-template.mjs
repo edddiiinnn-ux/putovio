@@ -64,7 +64,7 @@ export default {async fetch(req,env){const u=new URL(req.url),path=u.pathname,m=
  try {
   if(m==='GET'||m==='HEAD'){
    if(path==='/'||path==='/index.html')return new Response(m==='HEAD'?null:HTML,{headers:{...HEADERS,'Content-Type':'text/html; charset=utf-8'}});
-   if(path==='/api/health')return json({ok:true,project:'putovio-preview',version:'0.10'});
+   if(path==='/api/health')return json({ok:true,project:'putovio-preview',version:'0.11'});
    if(path==='/api/listings'){const {results}=await db.prepare('SELECT id,title,city,country,type,guests,price,photo,amenities,description FROM listings WHERE is_demo=1 ORDER BY rowid').all();return json({listings:results,demo:true})}
    if(path==='/api/me')return json({user:await session(req,db)});
    if(path==='/api/host-verification'){const user=await session(req,db);if(!user)return fail('Prijavi se.',401);if(user.role!=='host')return fail('Samo račun domaćina.',403);const verification=await db.prepare('SELECT legal_name,region,note,status,submitted_at,reviewed_at,admin_note FROM preview_host_verifications WHERE account_id=?').bind(user.id).first();return json({verification:verification||null})}
