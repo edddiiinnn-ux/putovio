@@ -72,3 +72,11 @@ Demo kataloška pretraga podržava lokaciju (grad/država/naziv), državu, vrstu
 - E-mail: konfigurirati verificiranu Putovio domenu u Cloudflare Email Sending, dodati binding `EMAIL` (send_email), `EMAIL_FROM` i `APP_ORIGIN` (HTTPS origin bez završne kose crte). Prijava putem jednokratnog e-mail linka; token se čuva hashiran i ističe za 15 minuta. Bez bindinga forma jasno kaže da nije aktivna. Ne koristiti osobni Gmail za slanje korisničkih obavijesti.
 - Google: napraviti OAuth Web client u Google Cloud Console, dodati točan redirect URI `APP_ORIGIN/api/auth/google/callback`, konfigurirati `GOOGLE_CLIENT_ID`, tajni `GOOGLE_CLIENT_SECRET` kao Worker secret i `APP_ORIGIN`. OAuth state, jednokratna provjera, PKCE i Google-verified email. Nema lažne prijave bez konfiguracije.
 - Obavijesti: red se puni automatski za nove upite, odgovore i poruke; podsjetnik na jedan neodgovoreni upit nakon 24 sata. Scheduled handler obrađuje do 30 dospjelih e-mailova po izvršenju, s najviše 5 pokušaja. Preview ima cron svakih 15 minuta. Potrebno je konfigurirati email binding prije stvarne isporuke. Isporuka je testirana s mock bindingom, ne na stvarne adrese.
+
+### v0.33 — Tražim smještaj
+
+- Izvor za preview: grana `putovio-integrated-preview-2026-12-30`. Prije izmjena i objave uvijek provjeriti aktualni head i aktivnu verziju Workera.
+- D1 migracija `0020_stay_wants.sql` dodaje dvije tablice bez izmjena postojećih podataka.
+- Gost kreira zahtjev (1–90 noći), obavezan uzrast djece, ukupan budžet EUR i željeni sadržaji. Domaćini vide anonimizirane zahtjeve i šalju jednu ponudu po zahtjevu za svoj aktivan odobren oglas; provjera kapaciteta i kalendara na serveru. Ponuda je informativna, ne rezervacija.
+- Pregled: `/?want=1` (gost), `/?want=host` (domaćin).
+- Regresija prije svake objave: `node build.mjs && node test.mjs && node test-auth.mjs`. CI provjerava testove i generirani Worker; ne objavljuje automatski.

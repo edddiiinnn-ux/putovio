@@ -1,0 +1,19 @@
+name: Putovio regression
+on:
+  push:
+    branches: [putovio-integrated-preview-2026-12-30]
+  pull_request:
+    branches: [putovio-integrated-preview-2026-12-30]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build.mjs
+      - run: git diff --exit-code -- worker.mjs
+      - run: node test.mjs && node test-auth.mjs
