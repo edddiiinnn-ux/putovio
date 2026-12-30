@@ -8,10 +8,10 @@ const origin='https://preview.test';const call=(path,body,cookie='',from=origin)
 const passwd='Unique-Test-Only-2026!';
 let r=await call('/api/auth/register',{username:'host_test',password:passwd,role:'host'});assert.equal(r.status,201);const host=r.headers.get('Set-Cookie').split(';')[0];assert.match(r.headers.get('Set-Cookie'),/HttpOnly; Secure; SameSite=Strict/);
 r=await call('/api/me',undefined,host);assert.equal((await r.json()).user.role,'host');
-const draft={title:'Test kuća',city:'Test',country:'Bosna i Hercegovina',type:'Kuća',guests:3,price:80,amenities:'wifi',description:'Test only'};
+const draft={title:'Test kuća',city:'Test',country:'Bosna i Hercegovina',type:'Kuća',category_key:'stanovi-dugorocno',minimum_months:'6',deposit_eur:'300',utilities_included:'yes',guests:3,price:80,amenities:'wifi',description:'Test only'};
 r=await call('/api/drafts',draft);assert.equal(r.status,401);
 r=await call('/api/drafts',draft,host,'https://evil.test');assert.equal(r.status,403);
-r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(id).publication_status,'draft');assert.equal(sql.prepare('SELECT category_key FROM preview_drafts WHERE id=?').get(id).category_key,'stan-na-dan');assert.equal(JSON.parse(sql.prepare('SELECT category_details FROM preview_drafts WHERE id=?').get(id).category_details).minimum_months,1);
+r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(id).publication_status,'draft');assert.equal(sql.prepare('SELECT category_key FROM preview_drafts WHERE id=?').get(id) .category_key,'stanovi-dugorocno');assert.equal(JSON.parse(sql.prepare('SELECT category_details FROM preview_drafts WHERE id=?').get(id).category_details).minimum_months,6);
 r=await call('/api/drafts',undefined,host);assert.equal((await r.json()).drafts.length,1);
 r=await call('/api/auth/register',{username:'host_test2',password:passwd,role:'host'});assert.equal(r.status,201);const host2=r.headers.get('Set-Cookie').split(';')[0];
 r=await call('/api/drafts',undefined,host2);assert.equal((await r.json()).drafts.length,0);
@@ -207,7 +207,7 @@ r=await call('/api/host-verification',undefined,guest);assert.equal(r.status,403
 r=await call('/api/host-verification',{legal_name:'T',region:'Sarajevo',confirm:false},host);assert.equal(r.status,400);
 r=await call('/api/host-verification',{legal_name:'Test Host',region:'Sarajevo',note:'Izmišljeni testni podaci',confirm:true},host);assert.equal(r.status,201);
 r=await call('/api/host-verification',undefined,host);assert.equal((await r.json()).verification.status,'pending');
-r=await call('/api/admin?section=verification',undefined,admin);assert.equal(r.status,200);assert.equal((await r.json()).rows[0].status,'pending');r=await call('/api/admin?section=drafts&category=stan-na-dan',undefined,admin);assert.equal(r.status,200);assert.ok((await r.json()).rows.every(x=>x.category_key==='stan-na-dan'));
+r=await call('/api/admin?section=verification',undefined,admin);assert.equal(r.status,200);assert.equal((await r.json()).rows[0].status,'pending');r=await call('/api/admin?section=drafts&category=stanovi-dugorocno',undefined,admin);assert.equal(r.status,200);assert.ok((await r.json()).rows.every(x=>x.category_key==='stan-na-dan'));
 r=await call('/api/admin/moderate',{id:(await call('/api/me',undefined,host).then(x=>x.json())).user.id,action:'approve_verification'},admin);assert.equal(r.status,200);
 r=await call('/api/host-verification',undefined,host);assert.equal((await r.json()).verification.status,'verified');
 r=await call('/api/host-verification',{legal_name:'Overwrite',region:'Test',confirm:true},host);assert.equal(r.status,409);
