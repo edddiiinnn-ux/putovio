@@ -11,7 +11,7 @@ r=await call('/api/me',undefined,host);assert.equal((await r.json()).user.role,'
 const draft={title:'Test kuća',city:'Test',country:'Bosna i Hercegovina',type:'Kuća',guests:3,price:80,amenities:'wifi',description:'Test only'};
 r=await call('/api/drafts',draft);assert.equal(r.status,401);
 r=await call('/api/drafts',draft,host,'https://evil.test');assert.equal(r.status,403);
-r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(id).publication_status,'draft');sql.prepare("UPDATE preview_drafts SET publication_status='approved' WHERE id=?").run(id);
+r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(id).publication_status,'draft');
 r=await call('/api/drafts',undefined,host);assert.equal((await r.json()).drafts.length,1);
 r=await call('/api/auth/register',{username:'host_test2',password:passwd,role:'host'});assert.equal(r.status,201);const host2=r.headers.get('Set-Cookie').split(';')[0];
 r=await call('/api/drafts',undefined,host2);assert.equal((await r.json()).drafts.length,0);
@@ -72,7 +72,7 @@ r=await call('/api/ical/import',{...imp,ics:'BEGIN:VCALENDAR\nVERSION:2.0\nEND:V
 r=await call('/api/ical?id='+id,undefined,host);assert.deepEqual((await r.json()).sources.map(x=>[x.source,x.nights]),[['booking',3]]);
 r=await call(cal,undefined,host);assert.ok((await r.json()).days.some(x=>x.night==='2027-01-05'&&x.other===1));
 
-r=await call('/api/test-bookings/invite',{id},host2);assert.equal(r.status,404);
+sql.prepare("UPDATE preview_drafts SET publication_status='approved' WHERE id=?").run(id);r=await call('/api/test-bookings/invite',{id},host2);assert.equal(r.status,404);
 r=await call('/api/test-bookings/invite',{id},host);assert.equal(r.status,200);const code=(await r.json()).code;assert.equal(code.length,64);
 const req={code,start:'2027-03-01',end:'2027-03-04',guests:2};
 r=await call('/api/test-bookings/quote',req,host);assert.equal(r.status,403);
