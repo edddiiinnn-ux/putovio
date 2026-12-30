@@ -29,3 +29,12 @@ assert.equal(searchDestinations('igrane',[{city:'Igrane',country:'Hrvatska'}])[0
 assert.deepEqual(searchDestinations('zzzzzz'),[]);
 assert.match(html,/aria-controls="destinationOptions"/);
 console.log('Destination suggestions: prefix, aliases, diacritics, dynamic destinations and ARIA passed.');
+const regionalFn=new Function(localeHtml.slice(localeHtml.indexOf('const UI_LANG='),localeHtml.indexOf("let language='bs'"))+';return uiCopy')();
+assert.equal(regionalFn('Gdje putuješ?','sl'),'Kam potuješ?');
+assert.equal(regionalFn('Gdje putuješ?','mk'),'Каде патуваш?');
+assert.equal(regionalFn('Gdje putuješ?','sq'),'Ku po udhëton?');
+assert.equal(regionalFn('Djeca','sr'),'Deca');
+assert.match(html,/pv-display-currency','BAM'/);
+const savedFetch=globalThis.fetch;globalThis.fetch=async()=>new Response(JSON.stringify([{base:'EUR',quote:'USD',rate:1.05,date:'2026-12-30'},{base:'EUR',quote:'BAM',rate:2,date:'2026-12-30'}]),{headers:{'Content-Type':'application/json'}});
+try{r=await call('/api/fx');const fx=await r.json();assert.equal(fx.rates.BAM,1.95583);assert.equal(fx.rates.EUR,1);assert.equal(fx.rates.USD,1.05);assert.equal(fx.indicative,true)}finally{globalThis.fetch=savedFetch}
+console.log('Regional languages, fixed BAM and indicative FX rates passed.');
