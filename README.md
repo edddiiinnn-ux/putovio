@@ -55,3 +55,10 @@ Migracija 0009 uvodi samopotvrdu domaćina s administrativnim pregledom (pending
 
 ## Napredna pretraga i filteri (v0.12)
 Demo kataloška pretraga podržava lokaciju (grad/država/naziv), državu, vrstu smještaja, minimalni broj gostiju, min/max cijenu i tačan sadržaj (Wi-Fi, parking, kuhinja, klima, bazen, kamin), uz sortiranje po cijeni ili kapacitetu. API koristi parametrizirane upite. Datum dolaska/odlaska ostaje informativan za demo oglase: stvarna raspoloživost nije spojena sa statičkim demo listingom, pa se ne prikazuje tvrdnja o slobodnom terminu. Nema novih tabela, rezervacija, naplate ni provizije.
+
+### v0.29 — lakši početak za domaćine i goste
+
+- `/?start=host` i `/?start=guest` otvaraju odgovarajući tok registracije. Testni host ide direktno na unos smještaja i nakon spremanja može ga odmah poslati administratoru na odobrenje.
+- Gosti prenose datume i broj gostiju sa pretrage na detalje oglasa. Odobreni oglasi imaju provjeru dostupnosti i cijene bez računa; stvarni testni upit i dalje zahtijeva autentificirani račun gosta.
+- Nakon prijave s detalja oglasa klijent ponovno provjerava cijenu i dostupnost; korisnik eksplicitno potvrđuje slanje. Potvrda upita prikazuje status i vodi do razgovora ili pregleda upita.
+- Nema novih D1 migracija ili produkcijske registracije / plaćanja.

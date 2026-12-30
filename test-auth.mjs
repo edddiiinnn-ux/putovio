@@ -230,6 +230,11 @@ r=await call('/api/drafts/delete',{id},host);assert.equal(r.status,200);assert.e
 // Integration regression: published listing, monthly pricing, cancellation, view tracking and metrics.
 const direct={id:approvalDraft,start:'2027-04-01',end:'2027-05-02',guests:2};
 r=await call('/api/bookings/quote',direct,guest);assert.equal(r.status,200);const dq=await r.json();assert.equal(dq.units,2);assert.equal(dq.total,160);
+r=await call('/api/bookings/quote',direct);assert.equal(r.status,200);assert.deepEqual(await r.json(),dq);
+r=await call('/api/bookings/quote',direct,host);assert.equal(r.status,200);assert.deepEqual(await r.json(),dq);
+r=await call('/api/bookings/quote',direct,'','https://evil.test');assert.equal(r.status,403);
+r=await call('/api/bookings/request',{...direct,expectedTotal:dq.total});assert.equal(r.status,401);
+r=await call('/api/bookings/request',{...direct,expectedTotal:dq.total},host);assert.equal(r.status,403);
 r=await call('/api/bookings/request',{...direct,expectedTotal:dq.total},guest);assert.equal(r.status,201);const directId=(await r.json()).id;
 r=await call('/api/bookings/cancel',{id:directId},host);assert.equal(r.status,403);
 r=await call('/api/bookings/cancel',{id:directId},guest2Feature);assert.equal(r.status,409);
