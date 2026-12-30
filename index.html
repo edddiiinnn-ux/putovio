@@ -97,6 +97,7 @@
 .listing-fact{padding:13px;border:1px solid var(--line);border-radius:13px}
 .listing-fact strong{display:block;font-size:16px}.listing-fact span{font-size:12px;color:var(--muted)}
 .listing-amenities{display:flex;flex-wrap:wrap;gap:9px}
+.listing-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:15px}.listing-detail-item{padding:13px;border:1px solid var(--line);border-radius:13px;background:#fbfcfa}.listing-detail-item span{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.listing-detail-item strong{font-size:15px}.listing-detail-rules{margin-top:14px;padding:15px;border-radius:13px;background:#f4f6f2}.listing-detail-rules p{margin:7px 0 0}
 .listing-amenity{padding:10px 13px;border:1px solid var(--line);border-radius:999px;font-size:13px}
 .listing-host{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid var(--line);border-radius:16px;margin:28px 0}
 .listing-host-avatar{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--green);color:var(--lime);font-weight:850;font-size:22px}
@@ -166,9 +167,16 @@ function renderListingPage(x){
  const layout=el('div','listing-layout'),content=el('div','listing-content'),facts=el('div','listing-facts');
  [[String(x.guests),'Maksimalno gostiju'],[x.type||'Smještaj','Vrsta objekta'],[categoryName(x.category_key),'Kategorija']].forEach(([v,l])=>{const f=el('div','listing-fact');f.append(el('strong','',v),el('span','',l));facts.append(f)});
  const about=el('section','listing-section');about.append(el('h2','','O smještaju'),el('p','',x.description||'Opis smještaja još nije unesen.'));
+ const details=(()=>{try{return typeof x.category_details==='string'?JSON.parse(x.category_details||'{}'):(x.category_details||{})}catch{return {}}})();
+ const categoryInfo=el('section','listing-section');categoryInfo.append(el('h2','','Detalji i uslovi'));
+ const detailGrid=el('div','listing-detail-grid');
+ const addDetail=(label,value)=>{if(value===undefined||value===null||value==='')return;const tile=el('div','listing-detail-item');tile.append(el('span','',label),el('strong','',String(value)));detailGrid.append(tile)};
+ if(x.category_key==='stanovi-dugorocno'){addDetail('Minimalni najam',details.minimum_months?details.minimum_months+' mjeseci':'Nije navedeno');addDetail('Depozit',details.deposit_eur!==undefined?money(details.deposit_eur)+' EUR':'Nije navedeno');addDetail('Režije uključene',details.utilities_included==='yes'||details.utilities_included===true?'Da':details.utilities_included==='no'||details.utilities_included===false?'Ne':'Nije navedeno')}
+ if(['vikendica-na-dan','kuce-za-odmor'].includes(x.category_key)){addDetail('Bazen',details.pool==='yes'||details.pool===true?'Da':'Ne');addDetail('Roštilj',details.bbq==='yes'||details.bbq===true?'Da':'Ne');if(details.house_rules){const rules=el('div','listing-detail-rules');rules.append(el('strong','','Kućni red i pravila'),el('p','',details.house_rules));categoryInfo.append(rules)}}
+ if(detailGrid.children.length)categoryInfo.append(detailGrid);else categoryInfo.append(el('p','muted','Dodatni uslovi nisu navedeni za ovu kategoriju.'));
  const amenities=el('section','listing-section');amenities.append(el('h2','','Sadržaji'));const amenityWrap=el('div','listing-amenities'),items=String(x.amenities||'').split(',').map(v=>v.trim()).filter(Boolean);if(items.length)items.forEach(v=>amenityWrap.append(el('span','listing-amenity',v)));else amenityWrap.append(el('p','muted','Domaćin još nije naveo sadržaje.'));amenities.append(amenityWrap);
  const host=el('section','listing-host'),avatar=el('div','listing-host-avatar','D'),hostCopy=el('div');hostCopy.append(el('strong','','Domaćin Putovio'),el('p','','Demo profil domaćina. Identitet i kontakt nisu potvrđeni.'));host.append(avatar,hostCopy);
- content.append(facts,about,amenities,host);
+ content.append(facts,about,categoryInfo,amenities,host);
  const booking=el('aside','listing-booking'),price=el('div','listing-booking-price',money(x.price)+priceUnit(x)),sub=el('p','listing-booking-muted','Cijena prema podacima demo oglasa · provizija Putovio 0 €'),form=el('form');
  form.innerHTML='<label>Dolazak<input type="date" name="a" required></label><label>Odlazak<input type="date" name="b" required></label><label>Broj gostiju<select name="g" required></select></label>';
  for(let i=1;i<=x.guests;i++)form.elements.g.add(new Option(i+' gostiju',i));form.elements.g.value=Math.min(+new URLSearchParams(location.search).get('guests')||1,x.guests);
