@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from './worker.mjs';
-const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql','0013_category_details.sql','0014_booking_guest_withdrawal.sql','0015_listing_views.sql','0016_growth.sql','0017_rental_family_currency.sql','0018_host_registration_details.sql','0019_booking_child_ages.sql','0020_stay_wants.sql','0021_contact_calendar.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
+const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql','0013_category_details.sql','0014_booking_guest_withdrawal.sql','0015_listing_views.sql','0016_growth.sql','0017_rental_family_currency.sql','0018_host_registration_details.sql','0019_booking_child_ages.sql','0020_stay_wants.sql','0021_contact_calendar.sql','0022_experience.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
 const DB={async batch(statements){sql.exec('BEGIN');try{const out=[];for(const statement of statements)out.push(await statement.run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}},prepare(query){const st=sql.prepare(query);const wrap=(args=[])=>({bind:(...p)=>wrap(p),first:async()=>st.get(...args)||null,all:async()=>({results:st.all(...args)}),run:async()=>st.run(...args)});return wrap()}};
 const origin='https://preview.test';const call=(path,body,cookie='',from=origin)=>worker.fetch(new Request(origin+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{Origin:from,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)}),{DB});
 const passwd='Unique-Test-Only-2026!';
@@ -138,7 +138,7 @@ r=await call('/api/test-reviews?draft='+id,undefined,guest);assert.equal(r.statu
 r=await call('/api/test-bookings/invite',{id},host);const reviewCode=(await r.json()).code;
 async function reviewBooking(start,end,sessionToken){const p={code:reviewCode,start,end,guests:2};let q=await call('/api/test-bookings/quote',p,sessionToken);assert.equal(q.status,200);const total=(await q.json()).total;q=await call('/api/test-bookings/request',{...p,expectedTotal:total},sessionToken);assert.equal(q.status,201);return (await q.json()).id}
 const past1=await reviewBooking('2024-09-01','2024-09-03',guest),past2=await reviewBooking('2024-09-04','2024-09-06',guest2),future=await reviewBooking('2099-09-01','2099-09-03',guest);
-const review={booking:past1,rating:5,body:'Izmišljeni testni boravak'};
+const review={booking:past1,rating:5,body:'Izmišljeni testni boravak',scores:{cleanliness:5,location_rating:4,communication:5,value_rating:5}};
 r=await call('/api/test-reviews',review,guest);assert.equal(r.status,409);
 r=await call('/api/test-bookings/decide',{id:past1,status:'accepted'},host);assert.equal(r.status,200);
 r=await call('/api/test-bookings/decide',{id:past2,status:'accepted'},host);assert.equal(r.status,200);
@@ -155,7 +155,7 @@ r=await call('/api/test-reviews',review,guest);assert.equal(r.status,409);
 r=await call('/api/test-reviews',{...review,booking:past2,rating:3},guest2);assert.equal(r.status,201);
 r=await call('/api/test-reviews?draft='+id,undefined,host);let reviews=await r.json();assert.deepEqual(reviews.stats,{count:2,average:4});assert.equal(reviews.reviews.length,2);
 r=await call('/api/test-reviews?booking='+past1,undefined,guest2);assert.equal(r.status,404);
-r=await call('/api/test-reviews?booking='+past1,undefined,guest);reviews=await r.json();assert.equal(reviews.review.rating,5);assert.equal(reviews.eligible,false);assert.deepEqual(reviews.stats,{count:2,average:4});
+r=await call('/api/test-reviews?booking='+past1,undefined,guest);reviews=await r.json();assert.equal(reviews.review.rating,5);assert.equal(reviews.review.cleanliness,5);assert.equal(reviews.review.location_rating,4);assert.equal(reviews.eligible,false);assert.deepEqual(reviews.stats,{count:2,average:4});
 r=await call('/api/test-reviews/reply',{booking:past1,body:'Testni odgovor'},host2);assert.equal(r.status,404);
 r=await call('/api/test-reviews/reply',{booking:past1,body:'Testni odgovor'},guest);assert.equal(r.status,403);
 r=await call('/api/test-reviews/reply',{booking:past1,body:'Testni odgovor'},host);assert.equal(r.status,200);
@@ -410,3 +410,31 @@ const fakeMediaBackup={list:async()=>({objects:[{key:mediaKey,etag:'e1'}],trunca
 const fakeBackup={get:async key=>savedBackup.has(key)?{json:async()=>JSON.parse(savedBackup.get(key).body)}:null,head:async key=>savedBackup.has(key)?{...savedBackup.get(key).metadata,uploaded:new Date()}:null,put:async(key,body,metadata)=>{savedBackup.set(key,{body,metadata})}};
 let mediaJob;await worker.scheduled({}, {DB,MEDIA:fakeMediaBackup,BACKUP:fakeBackup}, {waitUntil:p=>{mediaJob=p}});await mediaJob;assert.equal(savedBackup.get('media/'+mediaKey).body,'fake-photo');assert.ok(savedBackup.has('state/media-scan.json'));
 console.log('Media backup simulation and checkpoint passed.');
+
+r=await call('/api/listing-insights?id='+familyId);assert.equal(r.status,200,await r.clone().text());assert.equal((await r.json()).host.super_host,false);
+r=await call('/api/host-performance',undefined,growthHost);assert.equal(r.status,200);
+r=await call('/api/guide/save',{id:familyId,arrival:'Testni dolazak'},guest);assert.equal(r.status,403);
+r=await call('/api/guide/save',{id:familyId,arrival:'Testni dolazak'},growthHost);assert.equal(r.status,200,await r.clone().text());
+r=await call('/api/listing-insights?id='+familyId);assert.equal((await r.json()).guide.arrival,'Testni dolazak');
+r=await call('/qr/'+familyId+'.svg');assert.equal(r.status,200,await r.clone().text());assert.match(await r.text(),/<svg.*<path d=/);
+r=await call('/api/alternatives',familyQuote,guest);assert.equal(r.status,200,await r.clone().text());assert.ok((await r.json()).listings.every(x=>x.id!==familyId));
+const watchData={...familyQuote,start:'2099-11-10',end:'2099-11-12'};
+r=await call('/api/watches/create',watchData,guest);assert.equal(r.status,201,await r.clone().text());const watchId=(await r.json()).id;
+r=await call('/api/watches/create',watchData,guest);assert.equal(r.status,409);
+r=await call('/api/watches',undefined,guest2Feature);assert.ok(!(await r.json()).watches.some(w=>w.id===watchId));
+sql.prepare('UPDATE preview_price_watches SET next_at=0,last_total=99999,last_available=0 WHERE id=?').run(watchId);
+let watchJob;await worker.scheduled({}, {DB}, {waitUntil:p=>{watchJob=p}});await watchJob;
+r=await call('/api/notifications',undefined,guest);assert.equal(r.status,200);const alerts=await r.json();assert.ok(alerts.notifications.some(n=>n.kind==='available'&&n.ref_id===watchId));
+r=await call('/api/notifications/read',{all:true},guest);assert.equal(r.status,200);r=await call('/api/notifications',undefined,guest);assert.equal((await r.json()).unread,0);
+r=await call('/api/watches/delete',{id:watchId},guest);assert.equal(r.status,200);
+const aiEnv={DB,AI:{run:async(model,payload)=>{assert.equal(payload.max_tokens,150);return {response:'Testni opis smještaja.'}}}};
+r=await withEnv('/api/ai/description',{title:'Test',city:'Sarajevo',type:'Apartman'},growthHost,aiEnv);assert.equal(r.status,200,await r.clone().text());assert.equal((await r.json()).description,'Testni opis smještaja.');
+r=await call('/api/ai/description',{title:'Test',city:'Sarajevo',type:'Apartman'},growthHost);assert.equal(r.status,503);
+assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(),[]);
+console.log('v0.35 guide, QR, host metrics, dimensional scores, alternatives, private watches, notifications, mock AI and foreign keys passed.');
+
+const lmDate=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+sql.prepare('UPDATE preview_drafts SET pricing_rules=? WHERE id=?').run(JSON.stringify({seasons:[],weekly:0,monthly:0,last_minute:20}),familyId);
+r=await call('/api/bookings/quote',{id:familyId,start:lmDate(2),end:lmDate(4),adults:1,children:0,child_ages:[],guests:1,currency:'EUR'},guest);
+assert.equal(r.status,200,await r.clone().text());const lm=await r.json();assert.equal(lm.discount_kind,'last_minute');assert.equal(lm.total,160);
+console.log('Last-minute discount verified.');

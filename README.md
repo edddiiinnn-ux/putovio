@@ -90,3 +90,7 @@ Demo kataloška pretraga podržava lokaciju (grad/država/naziv), državu, vrstu
 - Poređenje do 4 sačuvana javna smještaja; osnovne cijene i jedinice, bez lažne konverzije.
 - Proširen BS/EN/DE rječnik za javne, administrativne i korisničke tokove. Tekst koji unesu korisnici ostaje izvoran, osim ručnih prevoda oglasa. Prevesti preostale dinamičke poruke ako se otkriju.
 - D1 production Time Travel automatski štiti bazu (period prema planu). Privatni EU R2 `putovio-backup-preview` binding `BACKUP`: postepena sigurnosna kopija fotografija/profila svakih 15 min, 10 objekata po ciklusu, kopije se obnavljaju nakon 20 dana, R2 lifecycle uklanja kopije nakon 30 dana. Nema javne rute za backup. Kod je verzioniran na GitHubu i regresija ostaje obavezna prije objave.
+
+### v0.35 — iskustvo gosta i domaćina
+
+Migration `0022_experience.sql` is required before deploy. It adds four review dimensions, guides, notifications and private availability/price watches. The 365-day host reliability badge requires >=5 distinct reviewing guests, >=4.8 average, >=10 eligible inquiries and >=90% answered in 24 hours. Test data is explicitly labeled. Last-minute discount applies within 7 days of arrival; it does not stack with the duration discount. Price watches check hourly in bounded cron batches and deliver in-app alerts. AI is optional Workers AI binding `AI`, capped at 3 requests per host and 25 globally per day; output is editable and never automatically published. QR is generated locally using the included licensed vendor code. Payments remain direct to hosts, no commission.
