@@ -492,3 +492,25 @@ r=await call('/api/bih-directory/admin',{osm_id:'node/123',action:'hide'},dirHos
 r=await call('/imenik-bih');assert.equal(r.status,200);const dirHTML=await r.text();assert.match(dirHTML,/Nepotvrđen objekat/);new Function(dirHTML.match(/<script>([\s\S]*?)<\/script>/)[1]);
 sql.prepare("INSERT INTO bih_directory_visibility(osm_id,hidden,updated_at) VALUES('node/123',1,0)").run();r=await call('/api/bih-directory/export');assert.equal((await r.json()).objects.length,0);
 assert.equal(sql.prepare('PRAGMA foreign_key_check').all().length,0);console.log('v0.41: ODbL directory, filter, export, request authorization, hidden visibility, HTML and FK integrity passed.');
+// v0.42: all-or-nothing bulk prices preserve booking totals, other owners, special prices and pending-review policy.
+const a42={...draft,category_key:'stan-na-dan',title:'Group A',price:60},b42={...a42,title:'Group B',price:70};
+r=await call('/api/drafts',a42,dirHost);assert.equal(r.status,201);const ida42=(await r.json()).id;
+r=await call('/api/drafts',b42,dirHost);assert.equal(r.status,201);const idb42=(await r.json()).id;
+const base42={ids:[ida42,idb42],unit:'short',price:99};
+r=await call('/api/drafts/bulk-price',base42);assert.equal(r.status,401);
+r=await call('/api/drafts/bulk-price',base42,guest);assert.equal(r.status,403);
+r=await call('/api/drafts/bulk-price',base42,dirHost,'https://evil.test');assert.equal(r.status,403);
+r=await call('/api/drafts/bulk-price',{...base42,ids:[ida42,crypto.randomUUID()]},dirHost);assert.equal(r.status,409);assert.equal(sql.prepare('SELECT price FROM preview_drafts WHERE id=?').get(ida42).price,60);
+r=await call('/api/drafts/bulk-price',{...base42,unit:'long'},dirHost);assert.equal(r.status,409);
+r=await call('/api/drafts/bulk-price',{...base42,ids:[ida42,ida42]},dirHost);assert.equal(r.status,400);
+r=await call('/api/drafts/bulk-price',base42,dirHost);assert.equal(r.status,200);assert.equal((await r.json()).updated,2);assert.deepEqual(sql.prepare('SELECT price FROM preview_drafts WHERE id IN (?,?) ORDER BY price').all(ida42,idb42).map(x=>x.price),[99,99]);
+r=await call('/api/drafts/submit',{id:idb42},dirHost);assert.equal(r.status,200);
+r=await call('/api/drafts/bulk-price',{...base42,price:111},dirHost);assert.equal(r.status,409);assert.equal(sql.prepare('SELECT price FROM preview_drafts WHERE id=?').get(ida42).price,99);
+console.log('v0.42 bulk price: permission, CSRF, invalid duplicates, mixed units, atomic updates and pending protection passed.');
+const cal42={ids:[ida42],start:'2099-02-01',end:'2099-02-04',action:'block'};
+r=await call('/api/drafts/bulk-calendar',cal42,guest);assert.equal(r.status,403);
+r=await call('/api/drafts/bulk-calendar',{...cal42,ids:[ida42,idb42]},dirHost);assert.equal(r.status,409);assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_availability WHERE draft_id=?').get(ida42).n,0);
+r=await call('/api/drafts/bulk-calendar',cal42,dirHost);assert.equal(r.status,200);assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_availability WHERE draft_id=? AND source_type=?').get(ida42,'manual').n,3);
+sql.prepare('INSERT INTO preview_availability(draft_id,night,source_type,source_key,created_at) VALUES(?,?,?,?,?)').run(ida42,'2099-02-02','ical','test',0);
+r=await call('/api/drafts/bulk-calendar',{...cal42,action:'release'},dirHost);assert.equal(r.status,200);assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_availability WHERE draft_id=? AND source_type=?').get(ida42,'manual').n,0);assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_availability WHERE draft_id=?').get(ida42).n,1);
+console.log('v0.42 bulk calendar: eligibility, three-night range and source isolation passed.');

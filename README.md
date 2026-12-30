@@ -124,3 +124,10 @@ Public display defaults to BAM (KM), using the CBBH fixed rate EUR 1 = BAM 1.955
 
 ### v0.41 — zaseban otvoreni imenik smještaja BiH
 Migracija 0025 dodaje izoliranu ODbL bazu, zahtjeve za vlasništvo/ispravku/uklanjanje i reverzibilnu vidljivost. Imenik /imenik-bih nije dio aktivnih oglasa niti rezervacijskog toka. [Izvor, postupak uvoza i licenca](scripts/BiH-DIRECTORY.md).
+
+
+### v0.42 — lakši rad gosta i domaćina
+- Portal: brze radnje, pripremljene poruke koje korisnik uređuje i sam šalje, status upita, historija pregleda i nativno dijeljenje.
+- Domaćin: privremeno čuvanje nedovršenog novog oglasa u sesiji preglednika, kopiranje bez automatskog objavljivanja, pokazatelj popunjenosti, optimizacija većih JPEG/WebP fotografija, grupne osnovne cijene (do 20 oglasa iste jedinice) i ručne blokade kalendara (do 90 noći). Postojeće rezervacije, uvezeni blokovi i sezonske cijene se ne mijenjaju.
+- Gost: provjera alternativnih datuma ±3 dana i zajednički pregled cijena do 3 sačuvana aktivna turistička oglasa. Slanje svakog odabranog upita koristi stari API i ponovnu provjeru cijene, bez naplate. Potreban je račun gosta.
+- Imenik BiH: BS/EN/DE izbor i prevodi sučelja. Bez novih D1 migracija. Vanjski e-mail/Google/SMS servisi ostaju neaktivni dok se ne povežu. Preview, ne produkcija.
