@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import worker from './worker.mjs';
+const env={DB:{prepare:sql=>({all:async()=>({results:[{id:'test-demo',title:'demo',price:50}]})})}};
+const call=(path,method='GET')=>worker.fetch(new Request('https://test.example'+path,{method}),env);
+let r=await call('/');assert.equal(r.status,200);assert.match(await r.text(),/Tvoj smještaj/);assert.match(r.headers.get('X-Robots-Tag'),/noindex/);
+r=await call('/api/listings');assert.equal(r.status,200);assert.equal((await r.json()).listings.length,1);
+r=await call('/api/health');assert.equal((await r.json()).project,'putovio-preview');
+r=await call('/api/listings','POST');assert.equal(r.status,405);
+r=await call('/missing');assert.equal(r.status,404);
+const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);console.log('5 HTTP tests + browser JS syntax passed');

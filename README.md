@@ -9,7 +9,7 @@ Preview: https://putovio-preview.edddiiinnn.workers.dev/
 ## Pokretanje
 - `node build.mjs` regeneriše Worker iz index.html i worker-template.mjs.
 - `node test.mjs` provjerava osnovne HTTP rute, zabranu POST-a i JS sintaksu.
-- `wrangler.toml` je konfiguracija samo za razvojni Worker. Prije svake implementacije provjeriti ime i vezu baze.
+- `wrangler.example.toml` je primjer konfiguracije (kopirati lokalno i unijeti vlastiti D1 ID) samo za razvojni Worker. Prije svake implementacije provjeriti ime i vezu baze.
 - Migracija 0001_demo.sql stvara razvojnu tabelu i 8 izmišljenih oglasa. Nije namijenjena produkciji.
 
 ## Stanje
