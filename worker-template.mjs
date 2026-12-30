@@ -132,12 +132,12 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(deliverMail(env))},
   if(path==='/api/auth/register'||path==='/api/auth/login'){
    if(!await rateLimit(req,db))return fail('Previše pokušaja. Pokušaj kasnije.',429);
    const username=typeof b.username==='string'?b.username.trim().toLowerCase():'',password=typeof b.password==='string'?b.password:'';
-   if(!/^[a-z0-9_-]{3,30}$/.test(username)||password.length<12||password.length>128)return fail('Nadimak: 3–30 znakova (a-z, 0-9, _ ili -). Testna lozinka: najmanje 12 znakova.');
+   if(!/^[a-z0-9_-]{2,30}$/.test(username)||password.length<8||password.length>128)return fail('Nadimak: 2–30 znakova (a-z, 0-9, _ ili -). Lozinka: najmanje 8 znakova.');
    if(path.endsWith('register')){
     const role=b.role;if(!['guest','host'].includes(role))return fail('Odaberi vrstu računa.');
-    const exists=await db.prepare('SELECT id FROM preview_accounts WHERE username=?').bind(username).first();if(exists)return fail('Nadimak je zauzet.',409);
+    const firstName=typeof b.first_name==='string'?b.first_name.trim():'',lastName=typeof b.last_name==='string'?b.last_name.trim():'',address=typeof b.address==='string'?b.address.trim():'',email=typeof b.email==='string'?b.email.trim().toLowerCase():'',phone=typeof b.phone==='string'?b.phone.trim():'';if(role==='host'&&(firstName.length<2||firstName.length>80||lastName.length<2||lastName.length>80||address.length<5||address.length>200||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254||phone.length<6||phone.length>30||!/^[+0-9()\\s.-]+$/.test(phone)))return fail('Domaćin mora unijeti ispravno ime, prezime, adresu, e-mail i broj telefona.');const exists=await db.prepare('SELECT id FROM preview_accounts WHERE username=?').bind(username).first();if(exists)return fail('Nadimak je zauzet.',409);
     const id=crypto.randomUUID(),salt=random(),digest=await passwordHash(password,salt);
-    try{await db.prepare('INSERT INTO preview_accounts(id,username,password_salt,password_hash,role,created_at) VALUES(?,?,?,?,?,?)').bind(id,username,salt,digest,role,Date.now()).run()}catch{return fail('Račun nije kreiran. Pokušaj drugi nadimak.',409)}
+    try{if(role==='host')await db.prepare('INSERT INTO preview_accounts(id,username,password_salt,password_hash,role,first_name,last_name,address,email,phone,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(id,username,salt,digest,role,firstName,lastName,address,email,phone,Date.now()).run();else await db.prepare('INSERT INTO preview_accounts(id,username,password_salt,password_hash,role,created_at) VALUES(?,?,?,?,?,?)').bind(id,username,salt,digest,role,Date.now()).run()}catch{return fail('Račun nije kreiran. Provjeri nadimak i e-mail.',409)}
     const token=await newSession(db,id);return json({user:{id,username,role,is_admin:0}},201,{'Set-Cookie':cookie(token,86400)});
    }
    const row=await db.prepare('SELECT a.id,a.username,a.role,a.password_salt,a.password_hash,a.suspended,EXISTS(SELECT 1 FROM preview_admins z WHERE z.account_id=a.id) AS is_admin FROM preview_accounts a WHERE a.username=?').bind(username).first();
