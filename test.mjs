@@ -9,4 +9,4 @@ r=await call('/api/listings?location=Sarajevo&country=Bosna%20i%20Hercegovina&ty
 r=await call('/api/health');assert.equal((await r.json()).project,'putovio-preview');
 r=await call('/api/listings','POST');assert.equal(r.status,405);
 r=await call('/missing');assert.equal(r.status,404);
-const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);console.log('5 HTTP tests + browser JS syntax passed');
+const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);const admin=readFileSync(new URL('./admin.html',import.meta.url),'utf8');new Function(admin.match(/<script>([\s\S]*?)<\/script>/)[1]);assert.match(admin,/Dobro došli u <em>Putovio/);assert.match(admin,/quickSearch/);console.log('5 HTTP tests + public/admin browser JS syntax passed');
