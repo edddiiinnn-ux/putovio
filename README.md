@@ -1,4 +1,4 @@
-# PUTOVIO — razvojni prototip v0.5
+# PUTOVIO — razvojni prototip v0.6
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -22,6 +22,9 @@ Migracija 0004 dodaje pojedinačna blokirana noćenja po nacrtu, izvoru i ključ
 ## Ručna iCal razmjena (v0.5)
 U privatnom kalendaru domaćin može uvesti testnu .ics datoteku ili zalijepiti sadržaj i odabrati Airbnb ili Booking.com kao zaseban izvor. Uvoz podržava cjelodnevne VEVENT datume (DTSTART/DTEND, kraj isključiv), bez ponavljanja i složenih vremenskih zona. Ograničeno na 64 KB, 250 događaja, 1098 različitih noćenja. Ponovni uvoz atomskom D1 batch operacijom zamjenjuje samo isti izvor; prazan uvoz zahtijeva eksplicitnu potvrdu. Ne spremaju se imena gostiju, sažeci, opisi ili UID-ovi iz datoteke. Ručni blokovi i ostali izvori ostaju netaknuti. Autorizovani .ics izvoz sadrži ručne PUTOVIO blokove (i buduće vlastite rezervacije), ne uvezene termine, radi izbjegavanja povratnih petlji. Nema javnog pretplatničkog URL-a, preuzimanja vanjskih kalendarskih linkova, automatizovanog osvježavanja ni provjere na stvarnim Airbnb/Booking računima. Ne unositi stvarne iCal datoteke s ličnim podacima tokom razvoja. Nema dodatnih resursa/migracija; koristi postojeću preview_availability tabelu.
  
+## Testni zahtjevi (v0.6)
+Migracija 0005 dodaje privatne pozivnice i testne zahtjeve. Domaćin generiše nasumičnu šifru za jedan nacrt (sprema se samo hash; nova šifra poništava prethodnu). Testni gost unosi šifru, datume i broj gostiju; server provjerava kapacitet i dostupnost i izračunava cijenu u EUR uz 0% provizije. Gost potvrđuje izračunatu cijenu; server ponovo provjerava cijenu i termine prilikom slanja. Samo vlasnik vidi i prihvata ili odbija dolazne zahtjeve, a gost vidi svoje. Prihvat ponovo provjerava preklapanje sa svim blokovima, a SQLite trigger u istoj transakciji blokira sva noćenja; drugi prihvat preklapajućeg zahtjeva se odbija. Odlazak nije blokirano noćenje. Ručno oslobađanje i iCal uvoz ne brišu rezervacijske blokove. Testni zahtjevi nisu stvarne rezervacije, nema javne objave, plaćanja, obavijesti, otkazivanja ni komunikacije. Uvoz iCal-a nije trenutno osvježen i ne može garantovati sprečavanje preklapanja s vanjskim platformama. Koristiti isključivo izmišljene podatke.
+
 ## Prioriteti prije pravog lansiranja
 1. GitHub repo ostaje javan po odluci vlasnika, bez tajni i privatne konfiguracije. Automatizovati testove/deploy samo na PUTOVIO dev resurse.
 2. Testna registracija, prijava, uloge i autorizacija su uvedene. Dodati provjeru emaila, oporavak računa, produkcijsko sigurnosno testiranje i moderaciju.
