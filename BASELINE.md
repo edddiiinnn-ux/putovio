@@ -1,16 +1,16 @@
-# Putovio v0.39 — početna baza
+# Putovio v0.40 — početna baza
 
-Datum: 30.12.2026. Ova baza objedinjuje sve prethodne nadogradnje. Nije produkcijsko lansiranje.
+Datum: 31.12.2026. Ova baza objedinjuje sve prethodne nadogradnje. Nije produkcijsko lansiranje.
 
 ## Izvori i okruženje
 
 - Kanonska grana: `main`.
-- Referentna grana za povratak: `putovio-baseline-v0.39` (ne mijenjati).
+- Referentna grana za povratak: `putovio-baseline-v0.40` (ne mijenjati); prethodna `putovio-baseline-v0.39` ostaje sačuvana.
 - Prethodna integrisana grana: `putovio-integrated-preview-2026-12-30` (sačuvana historija).
-- Izvorni funkcionalni commit: `0d59b237494fca7e4509594496423922a4b5f224`. Generisani `worker.mjs` ima Git blob SHA `a5e99a14fed0cad6a012ebd6a3c84ae9782867c9`.
+- Izvor modernizovanog admin panela: PR #32, head `b852b745f92e1ed431ec31f1393225a957f9e701`. Generisani `worker.mjs` ima Git blob SHA `af340b37811aa7c2fd83b5d24a4d4b243ce08fac`.
 - Cloudflare Worker: `putovio-preview`, [preview](https://putovio-preview.edddiiinnn.workers.dev/); [pravni tekst](https://putovio-preview.edddiiinnn.workers.dev/uslovi); [obnova lozinke](https://putovio-preview.edddiiinnn.workers.dev/reset-password).
 - D1 binding `DB` za Putovio razvojnu bazu; EU R2 binding `MEDIA` (`putovio-media-preview`), privatni EU R2 `BACKUP` (`putovio-backup-preview`), Workers AI binding `AI`. Cron: svakih 15 minuta. Runtime: compatibility date 2026-12-01, `nodejs_compat`.
-- Funkcionalni rollback prethodne aktivne Cloudflare verzije: broj 64, ID `df42303b-43ec-400b-9883-88614ebe14ce`. Kod je isti; pri povratku na stariju verziju ne vraćati D1 automatski.
+- Funkcionalni rollback prethodne aktivne Cloudflare verzije: broj 65, ID `887d2f7d-60da-4dee-ace9-5dc7374bb31f` (v0.39). Pri povratku na stariju verziju ne vraćati D1 automatski.
 
 ## Šta je objedinjeno
 
@@ -43,3 +43,10 @@ Datum: 30.12.2026. Ova baza objedinjuje sve prethodne nadogradnje. Nije produkci
 - Izvršiti nezavisnu sigurnosnu provjeru, produkcijske testove i pregled stvarne domene prije javnog lansiranja.
 
 Magnolija webshop je zaseban projekt; ova baza ga ne uključuje.
+
+## Revizija 30 ranije otvorenih PR-ova (31.12.2026)
+
+- 26 head commitova su dokazano preci početnog `main` commita (`c94d033f00299ea45e309a2d93d5c55a0c86de43`), bez neintegrisanih commitova.
+- PR #29, #30 i #31: SQL isti po sadržaju, osim SQL komentara u #31; migracije su renumerisane na 0018 i 0019. Testovi potvrđuju registraciju domaćina, privatnost, obavezne godine djece, izračun cijena i valute. D1 schema potvrđuje polja. Nema ponovnog izvršavanja migracija.
+- PR #32: novih šest commitova mijenja admin.html; svi su uključeni putem fast-forward historije. Admin panel dobija savremen dizajn, pristupačno sortiranje tabela i proširenu administrativnu pretragu. Generated Worker je ponovo izgrađen; lokalni testovi prolaze.
+- CI: jedan workflow za `main` i PR-ove prema `main`, Node 24, concurrency po ref-u i ručno pokretanje po potrebi; stari duplikat nije u aktivnoj `main` grani. Ne pokreće udaljene migracije niti automatski deploy.

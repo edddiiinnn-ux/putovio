@@ -38,3 +38,5 @@ assert.match(html,/pv-display-currency','BAM'/);
 const savedFetch=globalThis.fetch;globalThis.fetch=async()=>new Response(JSON.stringify([{base:'EUR',quote:'USD',rate:1.05,date:'2026-12-30'},{base:'EUR',quote:'BAM',rate:2,date:'2026-12-30'}]),{headers:{'Content-Type':'application/json'}});
 try{r=await call('/api/fx');const fx=await r.json();assert.equal(fx.rates.BAM,1.95583);assert.equal(fx.rates.EUR,1);assert.equal(fx.rates.USD,1.05);assert.equal(fx.indicative,true)}finally{globalThis.fetch=savedFetch}
 console.log('Regional languages, fixed BAM and indicative FX rates passed.');
+
+const adminRes=await call('/admin');assert.equal(adminRes.status,200);const adminHtml=await adminRes.text();assert.match(adminHtml,/sortAnnouncement/);assert.match(adminHtml,/aria-sort/);assert.match(adminHtml,/\['identity','Identitet'\]/);assert.match(adminHtml,/\['risk','Rizik oglasa'\]/);assert.match(adminHtml,/Administratorska prijava/);assert.equal((await (await call('/api/health')).json()).version,'0.40-consolidated');console.log('v0.40: modern admin UI, table sorting, identity and risk tools and version passed.');

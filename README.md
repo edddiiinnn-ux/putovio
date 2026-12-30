@@ -1,4 +1,4 @@
-# PUTOVIO — integrisana početna baza v0.39
+# PUTOVIO — integrisana početna baza v0.40
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -6,9 +6,9 @@ Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
 Preview: https://putovio-preview.edddiiinnn.workers.dev/
 
-## Aktualna početna baza (30.12.2026)
+## Aktualna početna baza (31.12.2026)
 
-Kanonizirani izvor za buduće izmjene je grana `main`. Zamrznuta referenca na ovo izdanje: `putovio-baseline-v0.39`. Detalji o Cloudflare resursima, migracijama, testovima, objavama i otvorenim stavkama nalaze se u [BASELINE.md](BASELINE.md).
+Kanonizirani izvor za buduće izmjene je grana `main`. Zamrznuta referenca na ovo izdanje: `putovio-baseline-v0.40` (prethodna v0.39 ostaje sačuvana). Detalji o Cloudflare resursima, migracijama, testovima, objavama i otvorenim stavkama nalaze se u [BASELINE.md](BASELINE.md).
 
 Ovo je razvojni pregled s testnim podacima. Stariji odjeljci ispod su historija razvoja; aktualno stanje određuju najnoviji odjeljak i BASELINE.md.
 
@@ -114,3 +114,9 @@ Public display defaults to BAM (KM), using the CBBH fixed rate EUR 1 = BAM 1.955
 - Pravna stranica i ekran obnove lozinke postoje na svih devet jezika. Regionalni UI rječnik proširen je, ali dio oznaka još zahtijeva prevod i jezičku reviziju. Pravne tekstove treba stručno provjeriti i dopuniti podacima operatera prije lansiranja.
 - D1: svih 24 migracije od `0001` do `0024` provjerene na praznoj lokalnoj bazi; produkcijska preview shema odgovara očekivanim objektima, bez FK grešaka. Nema ponavljanja migracija na postojećoj bazi.
 - GitHub `main` je objedinjeni početni izvor. Cloudflare Preview se objavljuje iz testiranog commita, uz oznaku SHA u verziji Workera. Automatski CI provjerava kod; objava i migracije su kontrolirane, ne pokreću se automatski na svaki push.
+
+### v0.40 — završna konsolidacija i moderan admin panel
+
+- Integrisan PR #32: modernizovan izgled administracije, sortiranje tabela, prošireni administrativni alati za identitet i rizike. Javna stranica, API poslovna pravila, korisnički podaci i D1 migracije nisu mijenjani.
+- PR #2–#28 koji su i dalje bili otvoreni provjereni su prema commit historiji; #29–#31 imaju iste funkcionalnosti i SQL pod brojevima 0018 i 0019. Ne ponavljati stare migracije.
+- Jedini aktivni CI na `main` je `putovio-regression.yml` (Node 24, provjera generiranog Workera, svi regresijski testovi, concurrency po ref-u, ručno pokretanje). Stari workflow ostaje u Git historiji. Automatski deploy nije uključen.

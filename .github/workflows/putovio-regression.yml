@@ -1,11 +1,15 @@
 name: Putovio regression
 on:
   push:
-    branches: [main, putovio-integrated-preview-2026-12-30]
+    branches: [main]
   pull_request:
-    branches: [main, putovio-integrated-preview-2026-12-30]
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: putovio-regression-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
