@@ -172,12 +172,19 @@ r=await call('/api/admin/moderate',{id,action:'pause'},host);assert.equal(r.stat
 r=await call('/api/admin/moderate',{id,action:'pause'},admin,'https://evil.test');assert.equal(r.status,403);
 r=await call('/api/admin/moderate',{id:adminUser.id,action:'suspend'},admin);assert.equal(r.status,403);
 r=await call('/api/admin/moderate',{id,action:'pause'},admin);assert.equal(r.status,200);
-// Listing approval lifecycle: host submission, admin-only decisions, explicit approval status.
-const approvalDraft=crypto.randomUUID();sql.prepare("INSERT INTO preview_drafts(id,owner_id,title,city,country,type,guests,price,amenities,description,photos,created_at,publication_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").run(approvalDraft,(await call('/api/me',undefined,host).then(x=>x.json())).user.id,'Approval test','Test','Bosna i Hercegovina','Kuća',2,40,'','Test listing','[]',Date.now(),'pending');
+// Listing approval lifecycle: host submission, ownership, pending edit lock, and admin-only decisions.
+r=await call('/api/drafts',{...draft,title:'Approval test'},host);assert.equal(r.status,201);const approvalDraft=(await r.json()).id;
+assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(approvalDraft).publication_status,'draft');
+r=await call('/api/drafts/submit',{id:approvalDraft},guest);assert.equal(r.status,403);
+r=await call('/api/drafts/submit',{id:approvalDraft},host2);assert.equal(r.status,404);
+r=await call('/api/drafts/submit',{id:approvalDraft},host);assert.equal(r.status,200);assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(approvalDraft).publication_status,'pending');
+r=await call('/api/drafts/update',{...draft,id:approvalDraft,title:'Should not edit pending'},host);assert.equal(r.status,404);
 r=await call('/api/admin/moderate',{id:approvalDraft,action:'approve_listing'},host);assert.equal(r.status,403);
 r=await call('/api/admin/moderate',{id:approvalDraft,action:'approve_listing'},admin);assert.equal(r.status,200);assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(approvalDraft).publication_status,'approved');
-const rejectedDraft=crypto.randomUUID();sql.prepare("INSERT INTO preview_drafts(id,owner_id,title,city,country,type,guests,price,amenities,description,photos,created_at,publication_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").run(rejectedDraft,(await call('/api/me',undefined,host).then(x=>x.json())).user.id,'Reject test','Test','Bosna i Hercegovina','Kuća',2,40,'','Test listing','[]',Date.now(),'pending');
+const rejectedDraftResult=await call('/api/drafts',{...draft,title:'Reject test'},host);assert.equal(rejectedDraftResult.status,201);const rejectedDraft=(await rejectedDraftResult.json()).id;
+r=await call('/api/drafts/submit',{id:rejectedDraft},host);assert.equal(r.status,200);
 r=await call('/api/admin/moderate',{id:rejectedDraft,action:'reject_listing'},admin);assert.equal(r.status,200);assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(rejectedDraft).publication_status,'rejected');
+r=await call('/api/drafts/submit',{id:rejectedDraft},host);assert.equal(r.status,200);assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(rejectedDraft).publication_status,'pending');
 r=await call('/api/test-bookings/quote',{code:reviewCode,start:'2099-10-01',end:'2099-10-03',guests:2},guest);assert.equal(r.status,404);
 r=await call('/api/drafts',undefined,host);assert.equal((await r.json()).drafts.find(x=>x.id===id).paused,1);
 r=await call('/api/admin/moderate',{id,action:'restore_draft'},admin);assert.equal(r.status,200);
