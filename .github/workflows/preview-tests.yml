@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - putovio-v0.11-host-verification-reports
+      - putovio-v0.12-advanced-search-filters
   pull_request:
     branches:
       - main
