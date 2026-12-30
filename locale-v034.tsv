@@ -1,0 +1,318 @@
+Verifikacija kontakata|Contact verification|Kontaktverifizierung
+E-mail i telefon ostaju privatni. Samo verificirani broj koji izričito odobriš može se prikazati prijavljenim gostima za direktan kontakt.|Email and phone remain private. Only a verified number you explicitly authorize can be shown to signed-in guests for direct contact.|E-Mail und Telefon bleiben privat. Nur eine ausdrücklich freigegebene verifizierte Nummer wird angemeldeten Gästen für den direkten Kontakt angezeigt.
+Kontakt je verificiran.|Contact verified.|Kontakt verifiziert.
+Kontakt nije verificiran.|Contact not verified.|Kontakt nicht verifiziert.
+Međunarodni broj telefona|International phone number|Internationale Telefonnummer
+Pošalji kod|Send code|Code senden
+Verifikacija e-maila čeka povezivanje domene.|Email verification requires connecting a domain.|Die E-Mail-Verifizierung erfordert eine verbundene Domain.
+SMS verifikacija čeka povezivanje pružaoca usluge.|SMS verification requires a connected provider.|Die SMS-Verifizierung erfordert einen verbundenen Anbieter.
+Kod je poslan. Unesi ga u roku od 10 minuta.|Code sent. Enter it within 10 minutes.|Code gesendet. Gib ihn innerhalb von 10 Minuten ein.
+Verifikacijski kod|Verification code|Bestätigungscode
+Potvrdi kod|Verify code|Code bestätigen
+Dozvoli kontakt putem WhatsAppa|Allow WhatsApp contact|WhatsApp-Kontakt erlauben
+Dozvoli kontakt putem Vibera|Allow Viber contact|Viber-Kontakt erlauben
+Sačuvaj postavke kontakta|Save contact settings|Kontakteinstellungen speichern
+Postavke su sačuvane.|Settings saved.|Einstellungen gespeichert.
+Direktan kontakt|Direct contact|Direkter Kontakt
+Domaćin nije omogućio direktan kontakt. Pošalji upit kroz Putovio.|The host has not enabled direct contact. Send an inquiry through Putovio.|Der Gastgeber hat keinen Direktkontakt aktiviert. Sende eine Anfrage über Putovio.
+Dogovor i plaćanje isključivo direktno s domaćinom.|Arrange and pay directly with the host.|Vereinbarung und Zahlung direkt mit dem Gastgeber.
+Provjeri izbor kontakta.|Check your contact choices.|Prüfe die Kontaktauswahl.
+Prvo verificiraj telefon.|Verify your phone first.|Verifiziere zuerst dein Telefon.
+Provjeri vrstu kontakta.|Check the contact method.|Prüfe die Kontaktart.
+Servis za verifikaciju još nije aktivan.|Verification service is not active yet.|Der Verifizierungsdienst ist noch nicht aktiv.
+Unesi ispravan e-mail ili međunarodni broj telefona.|Enter a valid email or international phone number.|Gib eine gültige E-Mail oder internationale Telefonnummer ein.
+Sačekaj najmanje 60 sekundi.|Wait at least 60 seconds.|Warte mindestens 60 Sekunden.
+Kod nije mogao biti poslan.|Code could not be sent.|Der Code konnte nicht gesendet werden.
+Unesi verifikacijski kod.|Enter the verification code.|Gib den Bestätigungscode ein.
+Kod je istekao ili je limit pokušaja dostignut.|Code expired or attempt limit reached.|Code abgelaufen oder Versuchslimit erreicht.
+Kod nije ispravan.|Invalid code.|Ungültiger Code.
+Za kontakt je potreban račun gosta.|A guest account is required for contact.|Für den Kontakt ist ein Gästekonto erforderlich.
+Automatska sinhronizacija kalendara|Automatic calendar sync|Automatische Kalendersynchronisierung
+Poveži službene iCal linkove Airbnb ili Booking.com. Putovio osvježava termine otprilike svaki sat; neuspjeli uvoz zadržava prethodne blokove.|Connect official Airbnb or Booking.com iCal links. Putovio refreshes approximately hourly; failed imports keep existing blocks.|Verbinde offizielle Airbnb- oder Booking.com-iCal-Links. Putovio aktualisiert etwa stündlich; bei Fehlern bleiben bisherige Sperren erhalten.
+Privatni iCal link|Private iCal link|Privater iCal-Link
+Zamijeni link|Replace link|Link ersetzen
+Poveži kalendar|Connect calendar|Kalender verbinden
+Sinhronizacija nije uspjela.|Sync failed.|Synchronisierung fehlgeschlagen.
+Kalendar je povezan.|Calendar connected.|Kalender verbunden.
+Kalendar nije povezan.|Calendar not connected.|Kalender nicht verbunden.
+Posljednja sinhronizacija|Last sync|Letzte Synchronisierung
+Prekini sinhronizaciju|Disconnect sync|Synchronisierung trennen
+Generiši novi privatni link|Generate new private link|Neuen privaten Link erstellen
+Generiši privatni link za izvoz|Generate private export link|Privaten Exportlink erstellen
+Izvoz Putovio kalendara|Export Putovio calendar|Putovio-Kalender exportieren
+Kopiraj privatni link u Airbnb ili Booking.com. Novi link poništava stari; izvoz ne uključuje uvezene termine ni podatke gostiju.|Copy the private link into Airbnb or Booking.com. A new link invalidates the old one; exports contain no imported dates or guest data.|Kopiere den privaten Link in Airbnb oder Booking.com. Ein neuer Link macht den alten ungültig; der Export enthält keine importierten Termine oder Gästedaten.
+Kopiraj link|Copy link|Link kopieren
+Link je kopiran.|Link copied.|Link kopiert.
+Koristi službeni HTTPS iCal link platforme.|Use the platform's official HTTPS iCal link.|Verwende den offiziellen HTTPS-iCal-Link der Plattform.
+Sačekaj najmanje pet minuta prije izmjene.|Wait at least five minutes before changing.|Warte mindestens fünf Minuten vor einer Änderung.
+Uporedi sačuvane smještaje|Compare saved stays|Gespeicherte Unterkünfte vergleichen
+Odaberi do četiri smještaja. Cijene su početne, bez posebnih popusta i dodataka.|Select up to four stays. Prices are base rates excluding discounts and supplements.|Wähle bis zu vier Unterkünfte. Preise sind Grundpreise ohne Rabatte und Zuschläge.
+Sačuvaj najmanje dva smještaja za poređenje.|Save at least two stays to compare.|Speichere mindestens zwei Unterkünfte zum Vergleich.
+Najviše četiri smještaja.|Up to four stays.|Höchstens vier Unterkünfte.
+Početna cijena|Base price|Grundpreis
+Instaliraj Putovio|Install Putovio|Putovio installieren
+Na Androidu ili računaru otvori meni preglednika i izaberi Instaliraj aplikaciju. Na iPhoneu u Safariju izaberi Podijeli pa Dodaj na početni ekran.|On Android or desktop, open the browser menu and choose Install app. On iPhone, in Safari choose Share, then Add to Home Screen.|Öffne auf Android oder am Computer das Browsermenü und wähle App installieren. Wähle auf dem iPhone in Safari Teilen und dann Zum Home-Bildschirm.
+Za pretragu, upite i ponude potrebna je internetska veza.|An internet connection is required for search, inquiries and offers.|Für Suche, Anfragen und Angebote ist eine Internetverbindung erforderlich.
+Cijene za djecu i porodični popust|Child rates and family discount|Kinderpreise und Familienrabatt
+Osnovna cijena je za smještaj. Dodatak po djetetu po noći može biti 0 EUR. Porodični popust se obračunava na osnovnu cijenu nakon popusta za duži boravak, prije dodataka.|The base price is for the property. The per-child nightly supplement may be €0. The family discount applies to the base after the long-stay discount, before supplements.|Der Grundpreis gilt für die Unterkunft. Der Zuschlag pro Kind und Nacht kann 0 EUR betragen. Der Familienrabatt wird nach dem Langzeitrabatt und vor Zuschlägen berechnet.
+Dodatak 0–5 godina (EUR/noć)|Supplement ages 0–5 (EUR/night)|Zuschlag 0–5 Jahre (EUR/Nacht)
+Dodatak 6–12 godina (EUR/noć)|Supplement ages 6–12 (EUR/night)|Zuschlag 6–12 Jahre (EUR/Nacht)
+Dodatak 13–17 godina (EUR/noć)|Supplement ages 13–17 (EUR/night)|Zuschlag 13–17 Jahre (EUR/Nacht)
+Porodični popust (%)|Family discount (%)|Familienrabatt (%)
+Dodatak za djecu|Child supplement|Kinderzuschlag
+Porodični popust|Family discount|Familienrabatt
+Provjeri cijene i popust za djecu.|Check child rates and the family discount.|Prüfe Kinderpreise und den Familienrabatt.
+Ako je adresa ispravna, provjeri poštu za jednokratni link.|If the address is correct, check your inbox for a one-time link.|Wenn die Adresse stimmt, prüfe den Posteingang auf einen Einmal-Link.
+Aktiviraj nacrt|Activate draft|Entwurf aktivieren
+API nije potvrdio status|API did not confirm the status|API hat den Status nicht bestätigt
+Datoteka je veća od 64 KB.|File exceeds 64 KB.|Datei ist größer als 64 KB.
+Datoteka nije učitana.|File not loaded.|Datei nicht geladen.
+Datoteka učitana. Provjeri izvor prije uvoza.|File loaded. Check the source before importing.|Datei geladen. Prüfe die Quelle vor dem Import.
+Demo oglas nije pronađen.|Demo listing not found.|Demo-Inserat nicht gefunden.
+Demo oglas – profil domaćina nije dostupan.|Demo listing – host profile unavailable.|Demo-Inserat – Gastgeberprofil nicht verfügbar.
+Demo upit je simuliran. Ništa nije poslano niti rezervisano.|Demo inquiry simulated. Nothing sent or booked.|Demo-Anfrage simuliert. Nichts gesendet oder gebucht.
+Do 10 fotografija · JPG, PNG ili WebP · najviše 5 MB po fotografiji. Prva fotografija je naslovna.|Up to 10 photos · JPG, PNG or WebP · maximum 5 MB each. The first is the cover.|Bis zu 10 Fotos · JPG, PNG oder WebP · maximal 5 MB pro Foto. Das erste ist das Titelbild.
+Do 400 znakova. Napiši ono što je gostu korisno prije slanja upita.|Up to 400 characters. Include details useful to guests before an inquiry.|Bis zu 400 Zeichen. Beschreibe, was Gästen vor einer Anfrage hilft.
+Dodaj prvi smještaj|Add your first property|Erste Unterkunft hinzufügen
+Dodaj stvarne fotografije svog objekta. Možeš ih presložiti i ukloniti prije spremanja.|Add real photos of your property. Reorder or remove them before saving.|Füge echte Fotos deiner Unterkunft hinzu. Vor dem Speichern kannst du sie umsortieren oder entfernen.
+Dodaj testni iCal sadržaj.|Add test iCal content.|Test-iCal-Inhalt hinzufügen.
+Dodatni detalji (opcionalno, bez ličnih podataka)|Additional details (optional, no personal data)|Weitere Details (optional, keine personenbezogenen Daten)
+Dolazak ne može biti u prošlosti.|Arrival cannot be in the past.|Anreise darf nicht in der Vergangenheit liegen.
+Domaćin još nije dodao opis profila.|The host has not added a profile description yet.|Der Gastgeber hat noch keine Profilbeschreibung hinzugefügt.
+Domaćin još nije naveo sadržaje.|The host has not listed amenities yet.|Der Gastgeber hat noch keine Ausstattung angegeben.
+Dvostruko polje događaja.|Duplicate event field.|Doppeltes Ereignisfeld.
+E-mail prijava još nije aktivirana na Previewu.|Email sign-in is not active in preview.|E-Mail-Anmeldung ist in der Vorschau noch nicht aktiv.
+Fotografija nije pronađena.|Photo not found.|Foto nicht gefunden.
+Fotografija smještaja|Property photo|Foto der Unterkunft
+Fotografije nisu učitane.|Photos not uploaded.|Fotos nicht hochgeladen.
+Fotografije ovog smještaja još nisu dodane.|Photos have not been added yet.|Fotos wurden noch nicht hinzugefügt.
+Generiši testnu šifru|Generate test code|Testcode erstellen
+Google prijava još nije aktivirana.|Google sign-in is not active yet.|Google-Anmeldung ist noch nicht aktiv.
+Greška pri uploadu|Upload error|Uploadfehler
+Greška:|Error:|Fehler:
+iCal mora biti manji od 64 KB.|iCal must be smaller than 64 KB.|iCal muss kleiner als 64 KB sein.
+Ili zalijepi testni iCal sadržaj|Or paste test iCal content|Oder Test-iCal-Inhalt einfügen
+Ilustrativna fotografija kuće|Illustrative house photo|Beispielfoto eines Hauses
+Imam testnu šifru|I have a test code|Ich habe einen Testcode
+Ime i prezime (testni podatak)|First and last name (test data)|Vor- und Nachname (Testdaten)
+Informacije o domaćinu|Host information|Gastgeberinformationen
+Informativni profil · testni sadržaj|Informational profile · test content|Informationsprofil · Testinhalt
+Interaktivna mapa demo smještaja|Interactive map of demo stays|Interaktive Karte der Demo-Unterkünfte
+Interaktivna mapa nije dostupna u ovom pregledniku.|Interactive map is unavailable in this browser.|Die interaktive Karte ist in diesem Browser nicht verfügbar.
+Izmjene su sačuvane.|Changes saved.|Änderungen gespeichert.
+Javni profil domaćina|Public host profile|Öffentliches Gastgeberprofil
+Javno ime (npr. Domaćin Edin)|Public name (e.g. Host Edin)|Öffentlicher Name (z. B. Gastgeber Edin)
+Javno ime do 80, biografija do 500 znakova.|Public name up to 80, bio up to 500 characters.|Öffentlicher Name bis 80, Bio bis 500 Zeichen.
+Još nema ocjena|No ratings yet|Noch keine Bewertungen
+Još nema oglasa. Kreiraj prvi privatni nacrt.|No listings yet. Create your first private draft.|Noch keine Inserate. Erstelle deinen ersten privaten Entwurf.
+Još nema privatnih nacrta.|No private drafts yet.|Noch keine privaten Entwürfe.
+Još nema recenzija|No reviews yet|Noch keine Rezensionen
+Još nema testnih ocjena|No test ratings yet|Noch keine Testbewertungen
+Još nema testnih recenzija.|No test reviews yet.|Noch keine Testrezensionen.
+Još nema upita. Nakon što odobrimo tvoj oglas, gosti ti mogu slati upite.|No inquiries yet. Once your listing is approved, guests can send inquiries.|Noch keine Anfragen. Sobald dein Inserat freigegeben ist, können Gäste Anfragen senden.
+Još nema upita. Pronađi smještaj, provjeri termin i pošalji upit direktno domaćinu.|No inquiries yet. Find a stay, check dates and send an inquiry directly to the host.|Noch keine Anfragen. Finde eine Unterkunft, prüfe Termine und sende eine Anfrage direkt an den Gastgeber.
+Još nema zahtjeva|No requests yet|Noch keine Anfragen
+Još smještaja u ovoj destinaciji|More stays in this destination|Weitere Unterkünfte an diesem Reiseziel
+Kada pošalješ upit za smještaj, ovdje ćeš pratiti njegov status i odgovor domaćina.|After sending an inquiry, track its status and the host’s reply here.|Nach dem Senden einer Anfrage verfolgst du hier Status und Antwort.
+Kalendar učitan.|Calendar loaded.|Kalender geladen.
+Kontrole zumiranja mape|Map zoom controls|Kartenzoomsteuerung
+Kopiraj šifru i unesi je u testni račun gosta.|Copy the code and enter it in the test guest account.|Kopiere den Code und gib ihn im Test-Gästekonto ein.
+Kreiraj prvi nacrt|Create your first draft|Ersten Entwurf erstellen
+Kreiranje računa…|Creating account…|Konto wird erstellt…
+Kućni ljubimci|Pets|Haustiere
+Kućni red i pravila|House rules|Hausregeln
+Link je istekao ili je već iskorišten.|Link expired or already used.|Link abgelaufen oder bereits verwendet.
+Link važi samo jednom i ističe nakon 15 minuta.|Link is single-use and expires after 15 minutes.|Der Link ist einmalig gültig und läuft nach 15 Minuten ab.
+Lokalni nacrt|Local draft|Lokaler Entwurf
+Metoda nije podržana.|Method not supported.|Methode nicht unterstützt.
+Možeš dodati najviše 10 fotografija ukupno.|You can add up to 10 photos in total.|Du kannst insgesamt bis zu 10 Fotos hinzufügen.
+Nacrt nije pronađen.|Draft not found.|Entwurf nicht gefunden.
+Nadimak je zauzet.|Username unavailable.|Benutzername vergeben.
+Najviše šest sezonskih perioda.|Up to six seasonal periods.|Höchstens sechs Saisonzeiträume.
+Napiši izmišljenu testnu poruku…|Write a fictional test message…|Schreibe eine erfundene Testnachricht…
+Naslov (do 120) i grad (do 80 znakova) su obavezni.|Title (up to 120) and city (up to 80 characters) are required.|Titel (bis 120) und Stadt (bis 80 Zeichen) sind Pflichtfelder.
+Nastavi drugim računom|Continue with another account|Mit anderem Konto fortfahren
+Nazad na kalendar|Back to calendar|Zurück zum Kalender
+Nazad na nacrte|Back to drafts|Zurück zu Entwürfen
+Nazad na smještaj|Back to property|Zurück zur Unterkunft
+Nedavni testni zahtjevi|Recent test requests|Letzte Testanfragen
+Nedozvoljen zahtjev.|Request not permitted.|Anfrage nicht erlaubt.
+Neispravan datum.|Invalid date.|Ungültiges Datum.
+Neispravan filter.|Invalid filter.|Ungültiger Filter.
+Neispravan iCal 2.0.|Invalid iCal 2.0.|Ungültiges iCal 2.0.
+Neispravan izvor ili nacrt.|Invalid source or draft.|Ungültige Quelle oder Entwurf.
+Neispravan link.|Invalid link.|Ungültiger Link.
+Neispravan nacrt ili mjesec.|Invalid draft or month.|Ungültiger Entwurf oder Monat.
+Neispravan nacrt.|Invalid draft.|Ungültiger Entwurf.
+Neispravan oglas.|Invalid listing.|Ungültiges Inserat.
+Neispravan period.|Invalid period.|Ungültiger Zeitraum.
+Neispravan pregled.|Invalid view.|Ungültige Ansicht.
+Neispravan VEVENT.|Invalid VEVENT.|Ungültiges VEVENT.
+Neispravan zahtjev.|Invalid request.|Ungültige Anfrage.
+Neispravna akcija.|Invalid action.|Ungültige Aktion.
+Neispravna iCal datoteka.|Invalid iCal file.|Ungültige iCal-Datei.
+Neispravna iCal linija.|Invalid iCal line.|Ungültige iCal-Zeile.
+Neispravna odluka.|Invalid decision.|Ungültige Entscheidung.
+Neispravne poruke.|Invalid messages.|Ungültige Nachrichten.
+Nema oglasa za odabrani status.|No listings for the selected status.|Keine Inserate für den ausgewählten Status.
+Nema podataka za izvoz.|No data to export.|Keine Daten zum Exportieren.
+Nema poruka. Pošalji prvu testnu poruku.|No messages. Send the first test message.|Keine Nachrichten. Sende die erste Testnachricht.
+Nema smještaja za odabrane kriterije. Pokušaj drugu destinaciju ili ukloni filtere.|No stays match your criteria. Try another destination or remove filters.|Keine Unterkünfte entsprechen den Kriterien. Versuche ein anderes Reiseziel oder entferne Filter.
+Nema testnih fotografija|No test photos|Keine Testfotos
+Nema testnih zapisa.|No test records.|Keine Testeinträge.
+Nema zahtjeva za ovaj filter.|No requests for this filter.|Keine Anfragen für diesen Filter.
+Nepodržana iCal komponenta.|Unsupported iCal component.|Nicht unterstützte iCal-Komponente.
+Nepoznata sekcija.|Unknown section.|Unbekannter Bereich.
+Nije navedeno|Not specified|Nicht angegeben
+Nije pronađeno.|Not found.|Nicht gefunden.
+Novi testni zahtjev|New test request|Neue Testanfrage
+Novi zahtjevi gostiju pojavit će se ovdje.|New guest requests appear here.|Neue Gästeanfragen erscheinen hier.
+Objavi prvi smještaj|Publish first property|Erste Unterkunft veröffentlichen
+Ocijeni testni boravak|Rate test stay|Testaufenthalt bewerten
+Ocjena mora biti cijeli broj od 1 do 5.|Rating must be an integer from 1 to 5.|Bewertung muss eine ganze Zahl von 1 bis 5 sein.
+Ocjena smještaja (1–5)|Accommodation rating (1–5)|Unterkunftsbewertung (1–5)
+Odaberi 1–90 noćenja.|Select 1–90 nights.|Wähle 1–90 Nächte.
+Odaberi JPG, PNG ili WebP sliku do 2 MB.|Choose a JPG, PNG or WebP image up to 2 MB.|Wähle ein JPG-, PNG- oder WebP-Bild bis 2 MB.
+Odaberi od 1 do 10 fotografija.|Choose 1 to 10 photos.|Wähle 1 bis 10 Fotos.
+Odaberi period od 1 do 366 noćenja.|Choose a period of 1 to 366 nights.|Wähle einen Zeitraum von 1 bis 366 Nächten.
+Odaberi period od 1 do 90 noćenja.|Choose a period of 1 to 90 nights.|Wähle einen Zeitraum von 1 bis 90 Nächten.
+Odaberi smještaj s liste lokacija:|Select a stay from the location list:|Wähle eine Unterkunft aus der Standortliste:
+Odaberi vrstu računa.|Select an account type.|Wähle einen Kontotyp.
+Odgovor domaćina|Host reply|Antwort des Gastgebers
+Odgovor mora imati 1–1000 znakova.|Reply must contain 1–1000 characters.|Antwort muss 1–1000 Zeichen enthalten.
+Odgovor već postoji.|A reply already exists.|Eine Antwort existiert bereits.
+Oglas ili termin trenutno nisu dostupni.|Listing or dates currently unavailable.|Inserat oder Zeitraum derzeit nicht verfügbar.
+Oglas nije dostupan za upite.|Listing unavailable for inquiries.|Inserat nicht für Anfragen verfügbar.
+Oglas nije dostupan.|Listing unavailable.|Inserat nicht verfügbar.
+Oglas nije na čekanju.|Listing is not pending.|Inserat wartet nicht auf Freigabe.
+Oglas nije pronađen ili već čeka/ima odobrenje.|Listing not found or already pending/approved.|Inserat nicht gefunden oder bereits in Prüfung/freigegeben.
+Oglas nije pronađen.|Listing not found.|Inserat nicht gefunden.
+Oglas:|Listing:|Inserat:
+Ograničenje testnih poruka: najviše 12 u minuti i 200 po razgovoru.|Test message limit: 12 per minute and 200 per conversation.|Testnachrichtenlimit: 12 pro Minute und 200 pro Gespräch.
+OpenFreeMap · pomjeraj mapu i zumiraj. Demo markeri imaju približne lokacije.|OpenFreeMap · pan and zoom. Demo markers are approximate.|OpenFreeMap · Karte verschieben und zoomen. Demo-Markierungen sind ungefähr.
+Opiši izmišljeni testni boravak…|Describe a fictional test stay…|Beschreibe einen erfundenen Testaufenthalt…
+Ostani na ovom računu|Stay on this account|Bei diesem Konto bleiben
+Otvori detalje:|Open details:|Details öffnen:
+Otvori galeriju fotografija|Open photo gallery|Fotogalerie öffnen
+Otvori navigaciju|Open navigation|Navigation öffnen
+Ovaj demo oglas si već prijavio/la.|You have already reported this demo listing.|Du hast dieses Demo-Inserat bereits gemeldet.
+Označi pregledano|Mark reviewed|Als geprüft markieren
+Očekivan JSON.|Expected JSON.|JSON erwartet.
+Pauziraj nacrt|Pause draft|Entwurf pausieren
+Period mora imati 1–366 noćenja.|Period must be 1–366 nights.|Zeitraum muss 1–366 Nächte betragen.
+Podržani su samo cjelodnevni DTSTART/DTEND datumi.|Only all-day DTSTART/DTEND dates are supported.|Nur ganztägige DTSTART/DTEND-Daten werden unterstützt.
+Pogledaj demo profil domaćina|View demo host profile|Demo-Gastgeberprofil ansehen
+Pogledaj profil domaćina|View host profile|Gastgeberprofil ansehen
+Pogledaj smještaj|View property|Unterkunft ansehen
+Pogrešan nadimak ili lozinka.|Incorrect username or password.|Falscher Benutzername oder Passwort.
+Ponavljajući ili vremenski događaji nisu podržani.|Recurring or timed events are not supported.|Wiederkehrende oder zeitgebundene Ereignisse werden nicht unterstützt.
+Popusti: 0–50%, mjesečni najmanje kao sedmični.|Discounts: 0–50%, monthly at least weekly.|Rabatte: 0–50 %, monatlich mindestens so hoch wie wöchentlich.
+Poruka mora imati 1–1000 znakova.|Message must contain 1–1000 characters.|Nachricht muss 1–1000 Zeichen enthalten.
+Poruke učitane.|Messages loaded.|Nachrichten geladen.
+Poslati oglas administratoru na pregled?|Submit listing for admin review?|Inserat zur Admin-Prüfung senden?
+Potvrdi prijavu|Confirm sign-in|Anmeldung bestätigen
+Potvrdi prijavu na Putovio|Confirm Putovio sign-in|Putovio-Anmeldung bestätigen
+Potvrđujem da su podaci testni i tačni.|I confirm the data are test data and correct.|Ich bestätige, dass die Daten Testdaten und korrekt sind.
+Povući ovaj zahtjev?|Withdraw this request?|Diese Anfrage zurückziehen?
+Pošalji na pregled|Submit for review|Zur Prüfung senden
+Pošalji testni zahtjev|Send test request|Testanfrage senden
+Prati odgovore domaćina i nastavi razgovor na jednom mjestu.|Track host replies and continue the conversation in one place.|Verfolge Antworten und setze das Gespräch an einem Ort fort.
+Prazan kalendar: potvrdi uklanjanje prethodnih termina tog izvora.|Empty calendar: confirm removal of previous dates for this source.|Leerer Kalender: Entfernen früherer Termine dieser Quelle bestätigen.
+Pregled tvojih oglasa|Your listings overview|Übersicht deiner Inserate
+Pretraži nacrte po nazivu ili gradu|Search drafts by title or city|Entwürfe nach Titel oder Stadt suchen
+Pretraži privatne nacrte|Search private drafts|Private Entwürfe suchen
+Pretraži zapise u ovoj sekciji…|Search records in this section…|Einträge in diesem Bereich suchen…
+Preuzmi .ics|Download .ics|.ics herunterladen
+Previše ili neispravni događaji.|Too many or invalid events.|Zu viele oder ungültige Ereignisse.
+Previše pokušaja. Pokušaj kasnije.|Too many attempts. Try again later.|Zu viele Versuche. Versuche es später.
+Prihvaćeni zahtjevi|Accepted requests|Angenommene Anfragen
+Prijava nije moguća.|Sign-in unavailable.|Anmeldung nicht möglich.
+Prijava nije trenutno dostupna.|Sign-in currently unavailable.|Anmeldung derzeit nicht verfügbar.
+Prijava oglasa nije pronađena.|Listing report not found.|Inseratsmeldung nicht gefunden.
+Prijava…|Signing in…|Anmeldung…
+Prijavi demo oglas|Report demo listing|Demo-Inserat melden
+Prikaži fotografiju|Show photo|Foto anzeigen
+Prikaži smještaje:|Show stays:|Unterkünfte anzeigen:
+Prikaži:|Show:|Anzeigen:
+Privatni nacrt|Private draft|Privater Entwurf
+Privremena greška.|Temporary error.|Vorübergehender Fehler.
+Privremena greška. Pokušaj ponovo.|Temporary error. Try again.|Vorübergehender Fehler. Erneut versuchen.
+Profil je sačuvan.|Profile saved.|Profil gespeichert.
+Profilna fotografija domaćina|Host profile photo|Gastgeberprofilfoto
+Profilna slika je učitana.|Profile image uploaded.|Profilbild hochgeladen.
+Pronađi opciju: korisnici, smještaji, rezervacije…|Find option: users, properties, bookings…|Option suchen: Nutzer, Unterkünfte, Buchungen…
+Prosječna ocjena|Average rating|Durchschnittliche Bewertung
+Provjeravam termin…|Checking dates…|Termin wird geprüft…
+Provjeri e-mail i vrstu računa.|Check email and account type.|Prüfe E-Mail und Kontotyp.
+Provjeri ime, regiju i potvrdu.|Check name, region and confirmation.|Prüfe Name, Region und Bestätigung.
+Provjeri kategoriju i opis prijave.|Check category and report description.|Prüfe Kategorie und Meldungsbeschreibung.
+Provjeri podatke oglasa.|Check listing details.|Prüfe Inseratsdaten.
+Provjeri početak i kraj sezone.|Check season start and end.|Prüfe Saisonbeginn und -ende.
+Provjeri sezonski period i cijenu.|Check seasonal period and price.|Prüfe Saisonzeitraum und Preis.
+Provjeri testnu šifru, datume i broj gostiju.|Check test code, dates and guest count.|Prüfe Testcode, Datum und Gästezahl.
+R2 skladište nije povezano.|R2 storage not connected.|R2-Speicher nicht verbunden.
+Razgovor nije pronađen.|Conversation not found.|Gespräch nicht gefunden.
+Račun je već označen kao verificiran.|Account already marked verified.|Konto bereits als verifiziert markiert.
+Račun nije kreiran. Provjeri nadimak i e-mail.|Account not created. Check username and email.|Konto nicht erstellt. Prüfe Benutzername und E-Mail.
+Recenzija je moguća tek nakon završenog testnog boravka.|Review is possible only after a completed test stay.|Rezension erst nach abgeschlossenem Testaufenthalt möglich.
+Recenzija još nije dostupna.|Review not yet available.|Rezension noch nicht verfügbar.
+Recenzija mora imati 1–1000 znakova.|Review must contain 1–1000 characters.|Rezension muss 1–1000 Zeichen enthalten.
+Recenzija nije pronađena.|Review not found.|Rezension nicht gefunden.
+Recenzija već postoji ili boravak nije završen.|Review already exists or stay not finished.|Rezension existiert bereits oder Aufenthalt nicht abgeschlossen.
+Rezervacija nije pronađena ili je već obrađena.|Booking not found or already processed.|Buchung nicht gefunden oder bereits bearbeitet.
+Roštilj|Barbecue|Grill
+Ručno blokirani datumi oslobođeni.|Manually blocked dates released.|Manuell gesperrte Termine freigegeben.
+Samo administrator.|Administrators only.|Nur Administratoren.
+Samo gost može ostaviti recenziju.|Only a guest can leave a review.|Nur Gäste können eine Rezension schreiben.
+Samo gost može povući svoj zahtjev.|Only a guest can withdraw their request.|Nur Gäste können ihre Anfrage zurückziehen.
+Samo račun domaćina.|Host account only.|Nur Gastgeberkonto.
+Samo račun gosta.|Guest account only.|Nur Gästekonto.
+Samo vlasnik može odgovoriti.|Only the owner can reply.|Nur der Eigentümer kann antworten.
+Samo vlasnik nacrta.|Draft owner only.|Nur Entwurfseigentümer.
+Sačuvaj profil|Save profile|Profil speichern
+Sačuvaj testni odgovor|Save test reply|Testantwort speichern
+Sačuvaj testnu recenziju|Save test review|Testrezension speichern
+Sačuvani smještaji|Saved properties|Gespeicherte Unterkünfte
+Sezonski periodi se ne smiju preklapati.|Seasonal periods must not overlap.|Saisonzeiträume dürfen sich nicht überschneiden.
+Sigurna prijava putem potvrđenog računa.|Secure sign-in with a verified account.|Sichere Anmeldung mit bestätigtem Konto.
+Simuliraj upit domaćinu|Simulate host inquiry|Gastgeberanfrage simulieren
+Slanje e-maila trenutno nije dostupno.|Sending email is currently unavailable.|E-Mail-Versand derzeit nicht verfügbar.
+Slika nije pronađena.|Image not found.|Bild nicht gefunden.
+Sljedeća|Next|Weiter
+Smještaj|Accommodation|Unterkunft
+Smještaji|Accommodation|Unterkünfte
+Stanje se promijenilo. Osvježi pregled.|State changed. Refresh view.|Status geändert. Ansicht aktualisieren.
+Statistika domaćina|Host statistics|Gastgeberstatistik
+Termin nije dostupan. Izaberi drugi period.|Dates unavailable. Choose another period.|Termin nicht verfügbar. Wähle einen anderen Zeitraum.
+Termin se preklapa ili je zahtjev već obrađen.|Dates overlap or request already processed.|Zeitraum überschneidet sich oder Anfrage bereits bearbeitet.
+Testna prijava je zabilježena.|Test report recorded.|Testmeldung erfasst.
+Testna verifikacija domaćina|Test host verification|Test-Gastgeberverifizierung
+Testna šifra|Test code|Testcode
+Testna šifra nije važeća.|Invalid test code.|Ungültiger Testcode.
+Testni primjer spreman za uvoz.|Test example ready to import.|Testbeispiel importbereit.
+Testni pristup gosta|Test guest access|Test-Gastzugang
+Testni račun ima ograničenje od 20 nacrta.|Test account limited to 20 drafts.|Testkonto auf 20 Entwürfe begrenzt.
+Testni zahtjevi|Test requests|Testanfragen
+Trenutno nema drugih demo oglasa ove destinacije.|No other demo listings in this destination.|Keine weiteren Demo-Inserate an diesem Reiseziel.
+Ukloni filter|Remove filter|Filter entfernen
+Ukloni fotografiju|Remove photo|Foto entfernen
+Ukupna veličina odabranih fotografija je prevelika.|Total size of selected photos is too large.|Gesamtgröße ausgewählter Fotos ist zu groß.
+Umanji mapu|Zoom out|Karte verkleinern
+Unesi cijenu u eurima po noći, odnosno mjesečno za dugoročni najam.|Enter the price in euros per night, or per month for long-term rentals.|Gib den Preis in Euro pro Nacht oder Monat für Langzeitmiete ein.
+Uvezi / osvježi izvor|Import / refresh source|Quelle importieren / aktualisieren
+Uvećaj mapu|Zoom in|Karte vergrößern
+Uvoz je ograničen na 1098 noćenja.|Import is limited to 1098 nights.|Import ist auf 1098 Nächte begrenzt.
+Uvoz završen:|Import completed:|Import abgeschlossen:
+Učitaj profilnu sliku|Upload profile image|Profilbild hochladen
+Učitaj testni primjer|Load test example|Testbeispiel laden
+Učitano|Loaded|Geladen
+Učitavam kalendar…|Loading calendar…|Kalender wird geladen…
+Učitavanje smještaja…|Loading stays…|Unterkünfte werden geladen…
+Verifikacija domaćina|Host verification|Gastgeberverifizierung
+Verifikacija nije pronađena.|Verification not found.|Verifizierung nicht gefunden.
+Vidljiva učesnicima|Visible to participants|Für Teilnehmer sichtbar
+Vrati početni prikaz|Reset view|Ansicht zurücksetzen
+Za slanje upita potreban je račun gosta.|A guest account is required to send an inquiry.|Zum Senden einer Anfrage ist ein Gästekonto erforderlich.
+Zahtjev je već obrađen.|Request already processed.|Anfrage bereits bearbeitet.
+Zahtjev nije pronađen ili više nije na čekanju.|Request not found or no longer pending.|Anfrage nicht gefunden oder nicht mehr offen.
+✓ Domaćin je verificiran u testnom okruženju. Ovo nije službena provjera identiteta.|✓ Host verified in the test environment. This is not an official identity check.|✓ Gastgeber in der Testumgebung verifiziert. Dies ist keine amtliche Identitätsprüfung.

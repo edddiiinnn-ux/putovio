@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from './worker.mjs';
-const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql','0013_category_details.sql','0014_booking_guest_withdrawal.sql','0015_listing_views.sql','0016_growth.sql','0017_rental_family_currency.sql','0018_host_registration_details.sql','0019_booking_child_ages.sql','0020_stay_wants.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
+const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql','0013_category_details.sql','0014_booking_guest_withdrawal.sql','0015_listing_views.sql','0016_growth.sql','0017_rental_family_currency.sql','0018_host_registration_details.sql','0019_booking_child_ages.sql','0020_stay_wants.sql','0021_contact_calendar.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
 const DB={async batch(statements){sql.exec('BEGIN');try{const out=[];for(const statement of statements)out.push(await statement.run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}},prepare(query){const st=sql.prepare(query);const wrap=(args=[])=>({bind:(...p)=>wrap(p),first:async()=>st.get(...args)||null,all:async()=>({results:st.all(...args)}),run:async()=>st.run(...args)});return wrap()}};
 const origin='https://preview.test';const call=(path,body,cookie='',from=origin)=>worker.fetch(new Request(origin+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{Origin:from,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)}),{DB});
 const passwd='Unique-Test-Only-2026!';
@@ -364,3 +364,44 @@ r=await call('/api/demands',undefined,growthHost);assert.ok(!(await r.json()).wa
 r=await call('/api/demands/offer',offer,growthHost);assert.equal(r.status,409);
 assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(),[]);
 console.log('Stay wants: permissions, family age validation, private guest data, availability, offers, duplicates, closure and foreign keys passed.');
+const childRules={seasons:[],weekly:0,monthly:0,child:{fees:[0,5,10],family:10}};
+r=await call('/api/drafts',{...draft,category_key:'stan-na-dan',guests:5,price:100,pricing_rules:childRules},growthHost);assert.equal(r.status,201,await r.clone().text());const familyId=(await r.json()).id;
+r=await call('/api/drafts/submit',{id:familyId},growthHost);assert.equal(r.status,200);
+r=await call('/api/admin/moderate',{id:familyId,action:'approve_listing'},admin);assert.equal(r.status,200);
+const familyQuote={id:familyId,start:'2099-11-05',end:'2099-11-07',adults:1,children:3,child_ages:[0,6,13],guests:4,currency:'EUR'};
+r=await call('/api/bookings/quote',familyQuote,guest);assert.equal(r.status,200,await r.clone().text());const cq=await r.json();assert.equal(cq.child_fee,30);assert.equal(cq.family_discount,20);assert.equal(cq.total,210);
+r=await call('/api/drafts',{...draft,pricing_rules:{...childRules,child:{fees:[0,-1,10],family:10}}},growthHost);assert.equal(r.status,400);
+r=await call('/api/contact',undefined,growthHost);let cs=await r.json();assert.equal(cs.email_ready,false);assert.equal(cs.sms_ready,false);
+r=await call('/api/contact/start',{kind:'phone',value:'+38761000000'},growthHost);assert.equal(r.status,503);
+r=await call('/api/contact/channels',{whatsapp:true,viber:true},growthHost);assert.equal(r.status,409);
+r=await call('/api/listing-contact?id='+familyId,undefined,guest);assert.equal((await r.json()).contact,null);
+let mails=[];const contactEnv={DB,EMAIL_FROM:'verify@example.test',APP_ORIGIN:origin,EMAIL:{send:async data=>{mails.push(data)}},TWILIO_ACCOUNT_SID:'AC'+'1'.repeat(32),TWILIO_VERIFY_SERVICE_SID:'VA'+'2'.repeat(32),TWILIO_AUTH_TOKEN:'fake-test-only'};
+const withEnv=(path,body,cookie='',env=contactEnv)=>worker.fetch(new Request(origin+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{Origin:origin,'Content-Type':'application/json'}),Cookie:cookie},body:body===undefined?undefined:JSON.stringify(body)}),env);
+r=await withEnv('/api/contact/start',{kind:'email',value:'verify-host@example.test'},growthHost);assert.equal(r.status,200,await r.clone().text());assert.equal(mails.length,1);
+const otp=mails[0].text.match(/\b\d{6}\b/)[0];r=await withEnv('/api/contact/confirm',{kind:'email',code:otp},growthHost);assert.equal(r.status,200);r=await withEnv('/api/contact/confirm',{kind:'email',code:otp},growthHost);assert.equal(r.status,409);
+const realFetch=globalThis.fetch;let simulateFail=false;globalThis.fetch=async(url,opts)=>{
+ if(String(url).startsWith('https://verify.twilio.com/'))return Response.json({status:String(url).endsWith('/VerificationCheck')?'approved':'pending'});
+ if(String(url).startsWith('https://www.airbnb.com/calendar/ical/')){if(simulateFail)return new Response('down',{status:502});return new Response('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:mock\r\nDTSTART;VALUE=DATE:20991105\r\nDTEND;VALUE=DATE:20991107\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n')}
+ throw Error('Unexpected network call');
+};
+try{
+ r=await withEnv('/api/contact/start',{kind:'phone',value:'+38761000000'},growthHost);assert.equal(r.status,200,await r.clone().text());
+ r=await withEnv('/api/contact/confirm',{kind:'phone',code:'123456'},growthHost);assert.equal(r.status,200);
+ r=await call('/api/listing-contact?id='+familyId,undefined,guest);assert.equal((await r.json()).contact,null);
+ r=await call('/api/contact/channels',{whatsapp:true,viber:true},growthHost);assert.equal(r.status,200);
+ r=await call('/api/listing-contact?id='+familyId,undefined,guest);assert.equal((await r.json()).contact.phone,'+38761000000');
+ r=await call('/api/listing-contact?id='+familyId);assert.equal(r.status,403);
+ r=await call('/api/ical/connect',{id:familyId,source:'airbnb',url:'https://evil.test/calendar/ical/123.ics'},growthHost);assert.equal(r.status,400);
+ r=await call('/api/ical/connect',{id:familyId,source:'airbnb',url:'https://www.airbnb.com/calendar/ical/123.ics?s=test'},growthHost);assert.equal(r.status,200,await r.clone().text());assert.equal((await r.json()).synced,true);
+ r=await call('/api/bookings/quote',familyQuote,guest);assert.equal((await r.json()).available,false);
+ r=await call('/api/ical/links?id='+familyId,undefined,growthHost);const links=await r.json();assert.ok(links.feeds[0].synced_at);assert.ok(!links.feeds[0].url);
+ sql.prepare('UPDATE preview_ical_feeds SET next_at=0 WHERE draft_id=?').run(familyId);simulateFail=true;
+ let pending;await worker.scheduled({}, {DB}, {waitUntil:p=>{pending=p}});await pending;
+ r=await call('/api/bookings/quote',familyQuote,guest);assert.equal((await r.json()).available,false);
+ r=await call('/api/ical/token',{id:familyId},growthHost);assert.equal(r.status,200);const exportLink=(await r.json()).export_url;
+ r=await call(new URL(exportLink).pathname);assert.equal(r.status,200);assert.match(await r.text(),/BEGIN:VCALENDAR/);
+ r=await call('/api/ical/token',{id:familyId},growthHost);assert.equal(r.status,200);r=await call(new URL(exportLink).pathname);assert.equal(r.status,404);
+ r=await call('/api/ical/disconnect',{id:familyId,source:'airbnb'},growthHost);assert.equal(r.status,200);
+}finally{globalThis.fetch=realFetch}
+assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(),[]);
+console.log('v0.34: child rates, contact code verification (mock providers), privacy, calendar URL allowlist, failed sync retains blocks and private token revocation passed.');

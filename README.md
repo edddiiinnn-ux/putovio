@@ -80,3 +80,13 @@ Demo kataloška pretraga podržava lokaciju (grad/država/naziv), državu, vrstu
 - Gost kreira zahtjev (1–90 noći), obavezan uzrast djece, ukupan budžet EUR i željeni sadržaji. Domaćini vide anonimizirane zahtjeve i šalju jednu ponudu po zahtjevu za svoj aktivan odobren oglas; provjera kapaciteta i kalendara na serveru. Ponuda je informativna, ne rezervacija.
 - Pregled: `/?want=1` (gost), `/?want=host` (domaćin).
 - Regresija prije svake objave: `node build.mjs && node test.mjs && node test-auth.mjs`. CI provjerava testove i generirani Worker; ne objavljuje automatski.
+
+### v0.34 — kontakti, porodice, iCal, PWA i sigurnosne kopije
+
+- Migracija `0021_contact_calendar.sql` dodaje verifikaciju kontakata i iCal veze; postojeći podaci ostaju netaknuti. E-mail OTP zahtijeva postojeći `EMAIL`, `EMAIL_FROM`, `APP_ORIGIN`; SMS zahtijeva Twilio Verify secret `TWILIO_AUTH_TOKEN`, `TWILIO_ACCOUNT_SID`, `TWILIO_VERIFY_SERVICE_SID`. Bez konfiguracije dugmad su jasno neaktivna. Kontaktni e-mail nije automatski nova metoda prijave. Broj se dijeli s prijavljenim gostom samo nakon stvarne OTP provjere i odobrenja domaćina za WhatsApp/Viber.
+- Dodatak po djetetu po noći, 0–5 / 6–12 / 13–17 godina, i porodični popust 0–50% na osnovnu cijenu nakon popusta za duži boravak. Dodatak nije dio popusta. Dugoročni najam je izuzet. Stare cijene se ne mijenjaju.
+- Automatski iCal: samo službeni HTTPS Airbnb i Booking.com URL-ovi (bez preusmjeravanja), maksimalno 64 KB; 5 izvora po cron ciklusu, približno satno osvježavanje, neuspješan uvoz ne briše ranije termine. Podržani su cjelodnevni događaji. Izvoz tajnim, opozivim linkom ne uključuje uvezene termine ili podatke gostiju. Prekinuti link zadržava prethodne blokove; ručno osvježi izvor za njihovo uklanjanje.
+- PWA: manifest, 192/512 ikone, servisni worker i offline stranica; nema keširanja prijavljenih stranica, API-ja ili podataka gostiju. Potreban internet za funkcionalnosti.
+- Poređenje do 4 sačuvana javna smještaja; osnovne cijene i jedinice, bez lažne konverzije.
+- Proširen BS/EN/DE rječnik za javne, administrativne i korisničke tokove. Tekst koji unesu korisnici ostaje izvoran, osim ručnih prevoda oglasa. Prevesti preostale dinamičke poruke ako se otkriju.
+- D1 production Time Travel automatski štiti bazu (period prema planu). Privatni EU R2 `putovio-backup-preview` binding `BACKUP`: postepena sigurnosna kopija fotografija/profila svakih 15 min, 10 objekata po ciklusu, kopije se obnavljaju nakon 20 dana, R2 lifecycle uklanja kopije nakon 30 dana. Nema javne rute za backup. Kod je verzioniran na GitHubu i regresija ostaje obavezna prije objave.
