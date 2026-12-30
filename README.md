@@ -1,4 +1,4 @@
-# PUTOVIO — razvojni prototip v0.1
+# PUTOVIO — razvojni prototip v0.2
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -8,16 +8,17 @@ Preview: https://putovio-preview.edddiiinnn.workers.dev/
 
 ## Pokretanje
 - `node build.mjs` regeneriše Worker iz index.html i worker-template.mjs.
-- `node test.mjs` provjerava osnovne HTTP rute, zabranu POST-a i JS sintaksu.
-- `wrangler.example.toml` je primjer konfiguracije (kopirati lokalno i unijeti vlastiti D1 ID) samo za razvojni Worker. Prije svake implementacije provjeriti ime i vezu baze.
+- `node test.mjs` provjerava osnovne HTTP rute i JS sintaksu.
+- `node test-auth.mjs` provjerava registraciju, prijavu, sesije, uloge i izolaciju nacrta (Node 22+).
+- `wrangler.example.toml` je primjer konfiguracije; kopirati ga u lokalni, ignorisani `wrangler.toml` i popuniti vlastiti D1 ID. Prije svake implementacije provjeriti ime i vezu baze.
 - Migracija 0001_demo.sql stvara razvojnu tabelu i 8 izmišljenih oglasa. Nije namijenjena produkciji.
 
 ## Stanje
-Oglasi iz D1 se čitaju putem /api/listings. Filteri, omiljeni, kalkulator i nacrt oglasa su funkcionalni. Nacrti i favoriti žive u lokalnom pregledniku. Upit je simuliran i ne šalje poruke; datumi nisu kontrolisani kalendarom. Fotografije su ilustrativne s Unsplash CDN-a, nisu provjerene fotografije konkretnih smještaja. Noindex je uključen ali nije zaštita pristupa. Nema stvarnih ličnih podataka ni plaćanja.
+Oglasi iz D1 se čitaju putem /api/listings. Filteri, omiljeni, kalkulator i nacrt oglasa su funkcionalni. Favoriti i anonimni nacrti žive u lokalnom pregledniku. Registrirani testni domaćini mogu spremiti privatne nacrte u D1, pregledati ih i ukloniti. Migracija 0002 uvodi testne račune, sesije, ograničenje pokušaja prijave i privatne nacrte. Lozinke se obrađuju PBKDF2 sa solju, a sesije koriste HttpOnly/Secure/SameSite kolačiće. Ne koristiti stvarne ili ponovo korištene lozinke; nedostaju provjera emaila, oporavak računa i produkcijsko sigurnosno testiranje. Upit je simuliran i ne šalje poruke; datumi nisu kontrolisani kalendarom. Fotografije su ilustrativne s Unsplash CDN-a, nisu provjerene fotografije konkretnih smještaja. Noindex je uključen ali nije zaštita pristupa. Nema stvarnih ličnih podataka ni plaćanja.
 
 ## Prioriteti prije pravog lansiranja
-1. Privatni GitHub repo i automatizovani testovi/deploy samo na PUTOVIO dev resurse.
-2. Registracija i prijava, provjera emaila, korisničke uloge, autorizacija i moderacija.
+1. GitHub repo ostaje javan po odluci vlasnika, bez tajni i privatne konfiguracije. Automatizovati testove/deploy samo na PUTOVIO dev resurse.
+2. Testna registracija, prijava, uloge i autorizacija su uvedene. Dodati provjeru emaila, oporavak računa, produkcijsko sigurnosno testiranje i moderaciju.
 3. Pravi oglasi s vlasništvom, R2 fotografije, potvrđivanje oglasa, lokacija i sadržaji.
 4. Kalendar, cijene po terminima, upit i prihvat rezervacije. Spriječiti preklapanje atomskom provjerom; statusi pending/accepted/declined/cancelled.
 5. Privatna komunikacija, prijava prevara, verifikacija domaćina, pravila otkazivanja i recenzije nakon boravka.

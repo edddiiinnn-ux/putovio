@@ -1,12 +1,56 @@
-export default { async fetch(request,env) {
-  const url=new URL(request.url);
-  const headers={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'self'; img-src 'self' https://images.unsplash.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"};
-  if(request.method!=='GET' && request.method!=='HEAD') return new Response('Method not allowed',{status:405,headers:{...headers,Allow:'GET, HEAD'}});
-  if(url.pathname==='/api/health') return Response.json({ok:true,project:'putovio-preview'},{headers});
-  if(url.pathname==='/api/listings') {
-    try {const {results}=await env.DB.prepare('SELECT id,title,city,country,type,guests,price,photo,amenities,description FROM listings WHERE is_demo=1 ORDER BY rowid').all();return Response.json({listings:results,demo:true},{headers:{...headers,'Cache-Control':'no-store'}})}
-    catch { return Response.json({error:'Listings unavailable'},{status:503,headers}); }
+const HEADERS={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; img-src 'self' https://images.unsplash.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"};
+const enc=new TextEncoder(), hex=a=>Array.from(new Uint8Array(a),x=>x.toString(16).padStart(2,'0')).join('');
+const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+const hash=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:100000},key,256))}
+function same(a,b){if(a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
+const json=(value,status=200,extra={})=>Response.json(value,{status,headers:{...HEADERS,...extra}});
+const fail=(message,status=400)=>json({error:message},status);
+const cookie=(token,seconds)=>'pv_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+seconds;
+function sessionToken(req){return (req.headers.get('Cookie')||'').match(/(?:^|;\s*)pv_session=([a-f0-9]{64})(?:;|$)/)?.[1]||''}
+async function session(req,db){const token=sessionToken(req);if(!token)return null;return db.prepare('SELECT a.id,a.username,a.role FROM preview_sessions s JOIN preview_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>?').bind(await hash(token),Date.now()).first()}
+async function newSession(db,id){const token=random(),now=Date.now();await db.prepare('DELETE FROM preview_sessions WHERE expires_at<=?').bind(now).run();await db.prepare('INSERT INTO preview_sessions(token_hash,account_id,expires_at) VALUES(?,?,?)').bind(await hash(token),id,now+86400000).run();return token}
+async function rateLimit(req,db){const now=Date.now(),window=Math.floor(now/600000),ip=req.headers.get('CF-Connecting-IP')||'unknown',key=await hash('pv-auth:'+window+':'+ip);await db.prepare('DELETE FROM preview_auth_limits WHERE expires_at<=?').bind(now).run();const row=await db.prepare('INSERT INTO preview_auth_limits(bucket_key,expires_at,attempts) VALUES(?,?,1) ON CONFLICT(bucket_key) DO UPDATE SET attempts=attempts+1 RETURNING attempts').bind(key,(window+1)*600000).first();return row.attempts<=12}
+const CTRY=['Bosna i Hercegovina','Hrvatska','Srbija','Crna Gora','Slovenija','Sjeverna Makedonija','Albanija'];
+const TYPE=['Apartman','Kuća','Vila','Kućica','Studio'];
+async function input(req){const declared=Number(req.headers.get('content-length')||0);if(declared>8192)throw new Error('too_large');const reader=req.body?.getReader();if(!reader)throw Error('invalid');let parts=[],size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();throw Error('too_large')}parts.push(value)}const bytes=new Uint8Array(size);let pos=0;for(const p of parts){bytes.set(p,pos);pos+=p.length}return JSON.parse(new TextDecoder().decode(bytes))}
+function draftInput(b){const txt=(key,max,required=true)=>{if(typeof b[key]!=='string'||b[key].trim().length>max||(required&&!b[key].trim()))throw Error('invalid');return b[key].trim()};const title=txt('title',70),city=txt('city',45),country=txt('country',40),type=txt('type',20),amenities=txt('amenities',160,false),description=txt('description',400);const guests=Number(b.guests),price=Number(b.price);if(!CTRY.includes(country)||!TYPE.includes(type)||!Number.isInteger(guests)||guests<1||guests>20||!Number.isInteger(price)||price<0||price>9999)throw Error('invalid');return {title,city,country,type,guests,price,amenities,description}}
+export default {async fetch(req,env){const u=new URL(req.url),path=u.pathname,m=req.method,db=env.DB;
+ try {
+  if(m==='GET'||m==='HEAD'){
+   if(path==='/'||path==='/index.html')return new Response(m==='HEAD'?null:HTML,{headers:{...HEADERS,'Content-Type':'text/html; charset=utf-8'}});
+   if(path==='/api/health')return json({ok:true,project:'putovio-preview',version:'0.2'});
+   if(path==='/api/listings'){const {results}=await db.prepare('SELECT id,title,city,country,type,guests,price,photo,amenities,description FROM listings WHERE is_demo=1 ORDER BY rowid').all();return json({listings:results,demo:true})}
+   if(path==='/api/me')return json({user:await session(req,db)});
+   if(path==='/api/drafts'){const user=await session(req,db);if(!user)return fail('Prijavi se.',401);if(user.role!=='host')return fail('Samo račun domaćina.',403);const {results}=await db.prepare('SELECT id,title,city,country,type,guests,price,amenities,description,created_at FROM preview_drafts WHERE owner_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();return json({drafts:results})}
+   return fail('Nije pronađeno.',404);
   }
-  if(url.pathname==='/'||url.pathname==='/index.html') return new Response(request.method==='HEAD'?null:HTML,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
-  return new Response('Not found',{status:404,headers});
+  if(m!=='POST')return fail('Metoda nije podržana.',405);
+  const routes=['/api/auth/register','/api/auth/login','/api/auth/logout','/api/drafts','/api/drafts/delete'];if(!routes.includes(path))return fail('Metoda nije podržana.',405);
+  if(req.headers.get('Origin')!==u.origin)return fail('Nedozvoljen zahtjev.',403);
+  if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||''))return fail('Očekivan JSON.',415);
+  let b;try{b=await input(req);if(!b||typeof b!=='object'||Array.isArray(b))throw Error()}catch{return fail('Neispravan zahtjev.')}
+  if(path==='/api/auth/register'||path==='/api/auth/login'){
+   if(!await rateLimit(req,db))return fail('Previše pokušaja. Pokušaj kasnije.',429);
+   const username=typeof b.username==='string'?b.username.trim().toLowerCase():'',password=typeof b.password==='string'?b.password:'';
+   if(!/^[a-z0-9_-]{3,30}$/.test(username)||password.length<12||password.length>128)return fail('Nadimak: 3–30 znakova (a-z, 0-9, _ ili -). Testna lozinka: najmanje 12 znakova.');
+   if(path.endsWith('register')){
+    const role=b.role;if(!['guest','host'].includes(role))return fail('Odaberi vrstu računa.');
+    const exists=await db.prepare('SELECT id FROM preview_accounts WHERE username=?').bind(username).first();if(exists)return fail('Nadimak je zauzet.',409);
+    const id=crypto.randomUUID(),salt=random(),digest=await passwordHash(password,salt);
+    try{await db.prepare('INSERT INTO preview_accounts(id,username,password_salt,password_hash,role,created_at) VALUES(?,?,?,?,?,?)').bind(id,username,salt,digest,role,Date.now()).run()}catch{return fail('Račun nije kreiran. Pokušaj drugi nadimak.',409)}
+    const token=await newSession(db,id);return json({user:{id,username,role}},201,{'Set-Cookie':cookie(token,86400)});
+   }
+   const row=await db.prepare('SELECT id,username,role,password_salt,password_hash FROM preview_accounts WHERE username=?').bind(username).first();
+   const digest=await passwordHash(password,row?.password_salt||'0'.repeat(64));
+   if(!row||!same(digest,row.password_hash))return fail('Pogrešan nadimak ili lozinka.',401);
+   const token=await newSession(db,row.id);return json({user:{id:row.id,username:row.username,role:row.role}},200,{'Set-Cookie':cookie(token,86400)});
+  }
+  if(path==='/api/auth/logout'){const token=sessionToken(req);if(token)await db.prepare('DELETE FROM preview_sessions WHERE token_hash=?').bind(await hash(token)).run();return json({ok:true},200,{'Set-Cookie':cookie('',0)})}
+  const user=await session(req,db);if(!user)return fail('Prijavi se.',401);if(user.role!=='host')return fail('Samo račun domaćina.',403);
+  if(path==='/api/drafts/delete'){if(typeof b.id!=='string'||b.id.length>64)return fail('Neispravan nacrt.');await db.prepare('DELETE FROM preview_drafts WHERE id=? AND owner_id=?').bind(b.id,user.id).run();return json({ok:true})}
+  let x;try{x=draftInput(b)}catch{return fail('Provjeri podatke oglasa.')}
+  const limit=await db.prepare('SELECT count(*) AS n FROM preview_drafts WHERE owner_id=?').bind(user.id).first();if(limit.n>=20)return fail('Testni račun ima ograničenje od 20 nacrta.',409);
+  const id=crypto.randomUUID();await db.prepare('INSERT INTO preview_drafts(id,owner_id,title,city,country,type,guests,price,amenities,description,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(id,user.id,x.title,x.city,x.country,x.type,x.guests,x.price,x.amenities,x.description,Date.now()).run();return json({id},201);
+ }catch{return fail('Privremena greška. Pokušaj ponovo.',503)}
 }};
