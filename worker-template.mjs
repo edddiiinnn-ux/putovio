@@ -14,29 +14,65 @@ async function rateLimit(req,db){const now=Date.now(),window=Math.floor(now/6000
 const CTRY=['Bosna i Hercegovina','Hrvatska','Srbija','Crna Gora','Slovenija','Sjeverna Makedonija','Albanija'];
 const TEST_PHOTOS=["photo-1522708323590-d24dbb6b0267", "photo-1600596542815-ffad4c1539a9", "photo-1600607687939-ce8a6c25118c", "photo-1449158743715-0a90ebb6d2d8", "photo-1560448204-e02f11c3d0e2", "photo-1600607687920-4e2a09cf159d", "photo-1518732714860-b62714ce0c59", "photo-1524758631624-e2822e304c36"];
 const TYPE=['Apartman','Kuća','Vila','Kućica','Studio'];
-async function input(req){const declared=Number(req.headers.get('content-length')||0);if(declared>8192)throw new Error('too_large');const reader=req.body?.getReader();if(!reader)throw Error('invalid');let parts=[],size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();throw Error('too_large')}parts.push(value)}const bytes=new Uint8Array(size);let pos=0;for(const p of parts){bytes.set(p,pos);pos+=p.length}return JSON.parse(new TextDecoder().decode(bytes))}
+async function input(req,limit=8192){const declared=Number(req.headers.get('content-length')||0);if(declared>limit)throw new Error('too_large');const reader=req.body?.getReader();if(!reader)throw Error('invalid');let parts=[],size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();throw Error('too_large')}parts.push(value)}const bytes=new Uint8Array(size);let pos=0;for(const p of parts){bytes.set(p,pos);pos+=p.length}return JSON.parse(new TextDecoder().decode(bytes))}
 function draftInput(b){const txt=(key,max,required=true)=>{if(typeof b[key]!=='string'||b[key].trim().length>max||(required&&!b[key].trim()))throw Error('invalid');return b[key].trim()};const title=txt('title',70),city=txt('city',45),country=txt('country',40),type=txt('type',20),amenities=txt('amenities',160,false),description=txt('description',400);const guests=Number(b.guests),price=Number(b.price);if(!CTRY.includes(country)||!TYPE.includes(type)||!Number.isInteger(guests)||guests<1||guests>20||!Number.isInteger(price)||price<0||price>9999)throw Error('invalid');const photos=b.photos===undefined?[]:b.photos;if(!Array.isArray(photos)||photos.length>6||new Set(photos).size!==photos.length||!photos.every(p=>TEST_PHOTOS.includes(p)))throw Error('invalid');return {title,city,country,type,guests,price,amenities,description,photos}}
 const DAY=86400000;
 function validDay(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)||s<'2020-01-01'||s>'2101-01-01')return false;const ms=Date.parse(s+'T00:00:00Z');return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===s}
 function monthRange(month){if(typeof month!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month<'2020-01'||month>'2100-12')return null;const start=month+'-01',d=new Date(start+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);return [start,d.toISOString().slice(0,10)]}
 const validId=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id);
 async function ownsDraft(db,id,owner){return db.prepare('SELECT id FROM preview_drafts WHERE id=? AND owner_id=?').bind(id,owner).first()}
+
+const ICAL_SOURCES=['airbnb','booking'];
+function parseICal(raw){
+ if(typeof raw!=='string'||enc.encode(raw).length>65536)throw Error('iCal mora biti manji od 64 KB.');
+ const lines=raw.replace(/^\uFEFF/,'').replace(/\r\n|\r/g,'\n').replace(/\n[ \t]/g,'').trim().split('\n');
+ if(lines.length>4000||lines[0]?.toUpperCase()!=='BEGIN:VCALENDAR'||lines.at(-1)?.toUpperCase()!=='END:VCALENDAR')throw Error('Neispravna iCal datoteka.');
+ let event=null,count=0,version=false;const nights=new Set();
+ const day=(prop)=>{if(!prop||!['',';VALUE=DATE'].includes(prop.params)||!/^\d{8}$/.test(prop.value))throw Error('Podržani su samo cjelodnevni DTSTART/DTEND datumi.');const s=prop.value.slice(0,4)+'-'+prop.value.slice(4,6)+'-'+prop.value.slice(6);if(!validDay(s))throw Error('Neispravan datum.');return s};
+ for(const line of lines.slice(1,-1)){
+  if(!line.trim())continue;const i=line.indexOf(':');if(i<1)throw Error('Neispravna iCal linija.');const key=line.slice(0,i).toUpperCase(),value=line.slice(i+1),name=key.split(';')[0],params=key.slice(name.length);
+  if(key==='BEGIN'&&value.toUpperCase()==='VEVENT'){if(event||++count>250)throw Error('Previše ili neispravni događaji.');event=new Map();continue}
+  if(key==='END'&&value.toUpperCase()==='VEVENT'){if(!event)throw Error('Neispravan VEVENT.');if(event.get('STATUS')?.value.toUpperCase()!=='CANCELLED'&&event.get('TRANSP')?.value.toUpperCase()!=='TRANSPARENT'){
+    const start=day(event.get('DTSTART')),end=day(event.get('DTEND'));const n=(Date.parse(end)-Date.parse(start))/DAY;if(n<1||n>366)throw Error('Period mora imati 1–366 noćenja.');
+    for(let t=Date.parse(start);t<Date.parse(end);t+=DAY){nights.add(new Date(t).toISOString().slice(0,10));if(nights.size>1098)throw Error('Uvoz je ograničen na 1098 noćenja.')}
+   }event=null;continue}
+  if(name==='BEGIN'||name==='END')throw Error('Nepodržana iCal komponenta.');
+  if(!event){if(name==='VERSION'&&value==='2.0')version=true;continue}
+  if(['RRULE','RDATE','EXDATE','EXRULE','RECURRENCE-ID','DURATION'].includes(name))throw Error('Ponavljajući ili vremenski događaji nisu podržani.');
+  if(['DTSTART','DTEND','STATUS','TRANSP'].includes(name)){if(event.has(name))throw Error('Dvostruko polje događaja.');event.set(name,{params,value})}
+ }
+ if(event||!version)throw Error('Neispravan iCal 2.0.');
+ return [...nights].sort();
+}
+const compactDate=s=>s.replace(/-/g,'');
+function buildICal(id,rows){
+ const nights=[...new Set(rows.map(r=>r.night))].sort(),runs=[];
+ for(const night of nights){const end=new Date(Date.parse(night)+DAY).toISOString().slice(0,10);const last=runs.at(-1);if(last&&last.end===night)last.end=end;else runs.push({start:night,end})}
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PUTOVIO//Preview Availability//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ for(const r of runs)lines.push('BEGIN:VEVENT','UID:'+id+'-'+compactDate(r.start)+'@putovio-preview','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compactDate(r.start),'DTEND;VALUE=DATE:'+compactDate(r.end),'SUMMARY:Unavailable','TRANSP:OPAQUE','END:VEVENT');
+ return [...lines,'END:VCALENDAR',''].join('\r\n');
+}
+
 export default {async fetch(req,env){const u=new URL(req.url),path=u.pathname,m=req.method,db=env.DB;
  try {
   if(m==='GET'||m==='HEAD'){
    if(path==='/'||path==='/index.html')return new Response(m==='HEAD'?null:HTML,{headers:{...HEADERS,'Content-Type':'text/html; charset=utf-8'}});
-   if(path==='/api/health')return json({ok:true,project:'putovio-preview',version:'0.4'});
+   if(path==='/api/health')return json({ok:true,project:'putovio-preview',version:'0.5'});
    if(path==='/api/listings'){const {results}=await db.prepare('SELECT id,title,city,country,type,guests,price,photo,amenities,description FROM listings WHERE is_demo=1 ORDER BY rowid').all();return json({listings:results,demo:true})}
    if(path==='/api/me')return json({user:await session(req,db)});
    if(path==='/api/drafts'){const user=await session(req,db);if(!user)return fail('Prijavi se.',401);if(user.role!=='host')return fail('Samo račun domaćina.',403);const {results}=await db.prepare('SELECT id,title,city,country,type,guests,price,amenities,description,photos,created_at FROM preview_drafts WHERE owner_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();return json({drafts:results.map(x=>({...x,photos:JSON.parse(x.photos)}))})}
    if(path==='/api/calendar'){const user=await session(req,db);if(!user)return fail('Prijavi se.',401);if(user.role!=='host')return fail('Samo račun domaćina.',403);const id=u.searchParams.get('id'),range=monthRange(u.searchParams.get('month'));if(!validId(id)||!range)return fail('Neispravan nacrt ili mjesec.');if(!await ownsDraft(db,id,user.id))return fail('Nacrt nije pronađen.',404);const {results}=await db.prepare('SELECT a.night,MAX(CASE WHEN a.source_type=\'manual\' THEN 1 ELSE 0 END) AS manual,MAX(CASE WHEN a.source_type<>\'manual\' THEN 1 ELSE 0 END) AS other FROM preview_availability a JOIN preview_drafts d ON d.id=a.draft_id WHERE a.draft_id=? AND d.owner_id=? AND a.night>=? AND a.night<? GROUP BY a.night ORDER BY a.night').bind(id,user.id,...range).all();return json({days:results,month:u.searchParams.get('month')})}
+   if(path==='/api/ical'||path==='/api/ical/export'){const user=await session(req,db);if(!user)return fail('Prijavi se.',401);if(user.role!=='host')return fail('Samo račun domaćina.',403);const id=u.searchParams.get('id');if(!validId(id))return fail('Neispravan nacrt.');if(!await ownsDraft(db,id,user.id))return fail('Nacrt nije pronađen.',404);
+    if(path==='/api/ical'){const {results}=await db.prepare("SELECT source_key AS source,count(*) AS nights,max(created_at) AS imported_at FROM preview_availability WHERE draft_id=? AND source_type='ical' GROUP BY source_key").bind(id).all();return json({sources:results.filter(x=>ICAL_SOURCES.includes(x.source))})}
+    const {results}=await db.prepare("SELECT DISTINCT night FROM preview_availability WHERE draft_id=? AND source_type IN ('manual','reservation') ORDER BY night").bind(id).all();return new Response(m==='HEAD'?null:buildICal(id,results),{headers:{...HEADERS,'Content-Type':'text/calendar; charset=utf-8','Content-Disposition':'attachment; filename="putovio-test.ics"'}})}
    return fail('Nije pronađeno.',404);
   }
   if(m!=='POST')return fail('Metoda nije podržana.',405);
-  const routes=['/api/auth/register','/api/auth/login','/api/auth/logout','/api/drafts','/api/drafts/delete','/api/drafts/update','/api/calendar'];if(!routes.includes(path))return fail('Metoda nije podržana.',405);
+  const routes=['/api/auth/register','/api/auth/login','/api/auth/logout','/api/drafts','/api/drafts/delete','/api/drafts/update','/api/calendar','/api/ical/import'];if(!routes.includes(path))return fail('Metoda nije podržana.',405);
   if(req.headers.get('Origin')!==u.origin)return fail('Nedozvoljen zahtjev.',403);
   if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||''))return fail('Očekivan JSON.',415);
-  let b;try{b=await input(req);if(!b||typeof b!=='object'||Array.isArray(b))throw Error()}catch{return fail('Neispravan zahtjev.')}
+  let b;try{b=await input(req,path==='/api/ical/import'?131072:8192);if(!b||typeof b!=='object'||Array.isArray(b))throw Error()}catch{return fail('Neispravan zahtjev.')}
   if(path==='/api/auth/register'||path==='/api/auth/login'){
    if(!await rateLimit(req,db))return fail('Previše pokušaja. Pokušaj kasnije.',429);
    const username=typeof b.username==='string'?b.username.trim().toLowerCase():'',password=typeof b.password==='string'?b.password:'';
@@ -55,6 +91,10 @@ export default {async fetch(req,env){const u=new URL(req.url),path=u.pathname,m=
   }
   if(path==='/api/auth/logout'){const token=sessionToken(req);if(token)await db.prepare('DELETE FROM preview_sessions WHERE token_hash=?').bind(await hash(token)).run();return json({ok:true},200,{'Set-Cookie':cookie('',0)})}
   const user=await session(req,db);if(!user)return fail('Prijavi se.',401);if(user.role!=='host')return fail('Samo račun domaćina.',403);
+  if(path==='/api/ical/import'){const {id,source,ics}=b;if(!validId(id)||!ICAL_SOURCES.includes(source))return fail('Neispravan izvor ili nacrt.');if(!await ownsDraft(db,id,user.id))return fail('Nacrt nije pronađen.',404);let nights;try{nights=parseICal(ics)}catch(err){return fail(err.message)}
+   if(nights.length===0&&b.allowEmpty!==true)return fail('Prazan kalendar: potvrdi uklanjanje prethodnih termina tog izvora.');
+   await db.batch([db.prepare("DELETE FROM preview_availability WHERE draft_id=? AND source_type='ical' AND source_key=? AND EXISTS(SELECT 1 FROM preview_drafts WHERE id=? AND owner_id=?)").bind(id,source,id,user.id),db.prepare("INSERT INTO preview_availability(draft_id,night,source_type,source_key,created_at) SELECT d.id,j.value,'ical',?,? FROM json_each(?) j JOIN preview_drafts d ON d.id=? AND d.owner_id=?").bind(source,Date.now(),JSON.stringify(nights),id,user.id)]);
+   return json({ok:true,nights:nights.length,source})}
   if(path==='/api/calendar'){const {id,start,end,action}=b;if(!validId(id)||!validDay(start)||!validDay(end)||!['block','release'].includes(action))return fail('Neispravan period.');const nights=(Date.parse(end)-Date.parse(start))/DAY;if(!Number.isInteger(nights)||nights<1||nights>366)return fail('Odaberi period od 1 do 366 noćenja.');if(!await ownsDraft(db,id,user.id))return fail('Nacrt nije pronađen.',404);
    if(action==='block'){await db.prepare("WITH RECURSIVE dates(night) AS (SELECT ? UNION ALL SELECT date(night,'+1 day') FROM dates WHERE date(night,'+1 day') < ?) INSERT OR IGNORE INTO preview_availability(draft_id,night,source_type,source_key,created_at) SELECT d.id,dates.night,'manual','',? FROM dates JOIN preview_drafts d ON d.id=? AND d.owner_id=?").bind(start,end,Date.now(),id,user.id).run()}
    else{await db.prepare("DELETE FROM preview_availability WHERE draft_id=? AND night>=? AND night<? AND source_type='manual' AND EXISTS(SELECT 1 FROM preview_drafts WHERE id=? AND owner_id=?)").bind(id,start,end,id,user.id).run()}return json({ok:true})}

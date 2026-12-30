@@ -1,4 +1,4 @@
-# PUTOVIO — razvojni prototip v0.4
+# PUTOVIO — razvojni prototip v0.5
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -17,8 +17,11 @@ Preview: https://putovio-preview.edddiiinnn.workers.dev/
 Oglasi iz D1 se čitaju putem /api/listings. Filteri, omiljeni, kalkulator i nacrt oglasa su funkcionalni. Favoriti i raniji anonimni nacrti žive u lokalnom pregledniku. Za nove privatne nacrte potreban je testni račun domaćina. Registrirani testni domaćini mogu spremiti privatne nacrte u D1, uređivati ih, pregledati iz perspektive gosta i ukloniti. Migracija 0003 dodaje uređenu listu do šest ilustrativnih fotografija iz fiksne testne galerije; prva je naslovna. Nema uploada stvarnih fotografija, novih plaćenih servisa niti javne objave. Migracija 0002 uvodi testne račune, sesije, ograničenje pokušaja prijave i privatne nacrte. Lozinke se obrađuju PBKDF2 sa solju, a sesije koriste HttpOnly/Secure/SameSite kolačiće. Ne koristiti stvarne ili ponovo korištene lozinke; nedostaju provjera emaila, oporavak računa i produkcijsko sigurnosno testiranje. Upit je simuliran i ne šalje poruke; datumi javnih demo oglasa nisu kontrolisani kalendarom. Fotografije su ilustrativne s Unsplash CDN-a, nisu provjerene fotografije konkretnih smještaja. Noindex je uključen ali nije zaštita pristupa. Nema stvarnih ličnih podataka ni plaćanja.
 
 ## Privatni kalendar (v0.4)
-Migracija 0004 dodaje pojedinačna blokirana noćenja po nacrtu, izvoru i ključu izvora. Dostupnost je odsustvo bloka, a datum odlaska je isključiv. Domaćin može blokirati i osloboditi pojedinačni dan ili period od 1 do 366 noćenja; samo vlasnik nacrta pristupa kalendaru. Ručno oslobađanje briše isključivo ručne blokove, što priprema model za kasnije iCal izvore i rezervacije. U ovoj verziji nema iCal uvoza/izvoza, stvarnih rezervacija ili javnih oglasa.
+Migracija 0004 dodaje pojedinačna blokirana noćenja po nacrtu, izvoru i ključu izvora. Dostupnost je odsustvo bloka, a datum odlaska je isključiv. Domaćin može blokirati i osloboditi pojedinačni dan ili period od 1 do 366 noćenja; samo vlasnik nacrta pristupa kalendaru. Ručno oslobađanje briše isključivo ručne blokove, što priprema model za kasnije iCal izvore i rezervacije. U ovoj verziji nema stvarnih rezervacija ili javnih oglasa.
 
+## Ručna iCal razmjena (v0.5)
+U privatnom kalendaru domaćin može uvesti testnu .ics datoteku ili zalijepiti sadržaj i odabrati Airbnb ili Booking.com kao zaseban izvor. Uvoz podržava cjelodnevne VEVENT datume (DTSTART/DTEND, kraj isključiv), bez ponavljanja i složenih vremenskih zona. Ograničeno na 64 KB, 250 događaja, 1098 različitih noćenja. Ponovni uvoz atomskom D1 batch operacijom zamjenjuje samo isti izvor; prazan uvoz zahtijeva eksplicitnu potvrdu. Ne spremaju se imena gostiju, sažeci, opisi ili UID-ovi iz datoteke. Ručni blokovi i ostali izvori ostaju netaknuti. Autorizovani .ics izvoz sadrži ručne PUTOVIO blokove (i buduće vlastite rezervacije), ne uvezene termine, radi izbjegavanja povratnih petlji. Nema javnog pretplatničkog URL-a, preuzimanja vanjskih kalendarskih linkova, automatizovanog osvježavanja ni provjere na stvarnim Airbnb/Booking računima. Ne unositi stvarne iCal datoteke s ličnim podacima tokom razvoja. Nema dodatnih resursa/migracija; koristi postojeću preview_availability tabelu.
+ 
 ## Prioriteti prije pravog lansiranja
 1. GitHub repo ostaje javan po odluci vlasnika, bez tajni i privatne konfiguracije. Automatizovati testove/deploy samo na PUTOVIO dev resurse.
 2. Testna registracija, prijava, uloge i autorizacija su uvedene. Dodati provjeru emaila, oporavak računa, produkcijsko sigurnosno testiranje i moderaciju.
