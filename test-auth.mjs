@@ -11,7 +11,7 @@ r=await call('/api/me',undefined,host);assert.equal((await r.json()).user.role,'
 const draft={title:'Test kuća',city:'Test',country:'Bosna i Hercegovina',type:'Kuća',guests:3,price:80,amenities:'wifi',description:'Test only'};
 r=await call('/api/drafts',draft);assert.equal(r.status,401);
 r=await call('/api/drafts',draft,host,'https://evil.test');assert.equal(r.status,403);
-r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;
+r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(id).publication_status,'draft');sql.prepare("UPDATE preview_drafts SET publication_status='approved' WHERE id=?").run(id);
 r=await call('/api/drafts',undefined,host);assert.equal((await r.json()).drafts.length,1);
 r=await call('/api/auth/register',{username:'host_test2',password:passwd,role:'host'});assert.equal(r.status,201);const host2=r.headers.get('Set-Cookie').split(';')[0];
 r=await call('/api/drafts',undefined,host2);assert.equal((await r.json()).drafts.length,0);
