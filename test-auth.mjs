@@ -187,6 +187,27 @@ r=await call('/api/auth/login',{username:'guest_test2',password:passwd});assert.
 r=await call('/api/admin/moderate',{id:gid,action:'restore_account'},admin);assert.equal(r.status,200);
 r=await call('/api/me',undefined,guest2);assert.equal((await r.json()).user,null);
 for(const section of ['overview','accounts','drafts','bookings','reviews','audit']){r=await call('/api/admin?section='+section,undefined,admin);assert.equal(r.status,200);const data=await r.json();if(section==='accounts')assert.ok(!JSON.stringify(data).includes('password'));if(section==='audit')assert.equal(data.rows.length,6)}
+// v0.11 host verification and demo listing reports
+r=await call('/api/host-verification');assert.equal(r.status,401);
+r=await call('/api/host-verification',undefined,guest);assert.equal(r.status,403);
+r=await call('/api/host-verification',{legal_name:'Test Host',region:'Sarajevo',confirm:true},host);assert.equal(r.status,405);
+r=await call('/api/host-verification',{legal_name:'Test Host',region:'Sarajevo',note:'Izmišljeni testni podaci',confirm:true},host);assert.equal(r.status,201);
+r=await call('/api/host-verification',undefined,host);assert.equal((await r.json()).verification.status,'pending');
+r=await call('/api/admin?section=verification',undefined,admin);assert.equal(r.status,200);assert.equal((await r.json()).rows[0].status,'pending');
+r=await call('/api/admin/moderate',{id:(await call('/api/me',undefined,host).then(x=>x.json())).user.id,action:'approve_verification'},admin);assert.equal(r.status,200);
+r=await call('/api/host-verification',undefined,host);assert.equal((await r.json()).verification.status,'verified');
+r=await call('/api/host-verification',{legal_name:'Overwrite',region:'Test',confirm:true},host);assert.equal(r.status,409);
+r=await call('/api/listing-reports',{listing_id:'sarajevo-loft',reason:'fraudulent',details:'Izmišljena testna prijava'},host);assert.equal(r.status,403);
+r=await call('/api/listing-reports',{listing_id:'sarajevo-loft',reason:'fraudulent',details:'Izmišljena testna prijava'},guest);assert.equal(r.status,201);
+r=await call('/api/listing-reports',{listing_id:'sarajevo-loft',reason:'fraudulent'},guest);assert.equal(r.status,409);
+r=await call('/api/listing-reports',{listing_id:'not-a-demo-listing',reason:'other'},guest2);assert.equal(r.status,404);
+r=await call('/api/listing-reports',{listing_id:'sarajevo-loft',reason:'bad-reason'},guest2);assert.equal(r.status,400);
+r=await call('/api/listing-reports',{listing_id:'sarajevo-loft',reason:'inaccurate',details:'Test report from second guest'},guest2);assert.equal(r.status,201);
+r=await call('/api/admin?section=reports',undefined,admin);assert.equal(r.status,200);const reportRows=(await r.json()).rows;assert.equal(reportRows.length,2);
+r=await call('/api/admin/moderate',{id:reportRows.find(x=>x.reporter==='guest_test').id,action:'review_report'},admin);assert.equal(r.status,200);
+r=await call('/api/admin/moderate',{id:reportRows.find(x=>x.reporter==='guest_test2').id,action:'dismiss_report'},admin);assert.equal(r.status,200);
+assert.deepEqual(sql.prepare('SELECT status FROM preview_listing_reports ORDER BY reporter_id').all().map(x=>x.status).sort(),['dismissed','reviewed']);
+console.log('v0.11: host self-attestation, admin approval, verified-state lock, demo listing reports, one-report-per-account, invalid listing/reason rejection, admin review/dismissal passed.');
 console.log('Admin: authorization, CSRF, suspension and session revocation, pausing, review moderation, audit passed.');
 r=await call('/api/auth/login',{username:'host_test',password:'Wrong-pass-123'});assert.equal(r.status,401);
 r=await call('/api/auth/login',{username:'host_test',password:passwd});assert.equal(r.status,200);
