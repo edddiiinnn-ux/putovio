@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from './worker.mjs';
-const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql','0013_category_details.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
+const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql','0013_category_details.sql','0014_booking_guest_withdrawal.sql','0015_listing_views.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
 const DB={async batch(statements){sql.exec('BEGIN');try{const out=[];for(const statement of statements)out.push(await statement.run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}},prepare(query){const st=sql.prepare(query);const wrap=(args=[])=>({bind:(...p)=>wrap(p),first:async()=>st.get(...args)||null,all:async()=>({results:st.all(...args)}),run:async()=>st.run(...args)});return wrap()}};
 const origin='https://preview.test';const call=(path,body,cookie='',from=origin)=>worker.fetch(new Request(origin+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{Origin:from,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)}),{DB});
 const passwd='Unique-Test-Only-2026!';
@@ -226,6 +226,25 @@ console.log('Admin: authorization, CSRF, suspension and session revocation, paus
 r=await call('/api/auth/login',{username:'host_test',password:'Wrong-pass-123'});assert.equal(r.status,401);
 r=await call('/api/auth/login',{username:'host_test',password:passwd});assert.equal(r.status,200);
 r=await call('/api/drafts/delete',{id},host);assert.equal(r.status,200);assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_availability WHERE draft_id=?').get(id).n,0);assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_booking_messages WHERE booking_id=?').get(booking1).n,0);assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_booking_reviews WHERE booking_id=?').get(past1).n,0);r=await call('/api/drafts',undefined,host);const remainingDrafts=(await r.json()).drafts;assert.equal(remainingDrafts.length,2);assert.ok(!remainingDrafts.some(x=>x.id===id));
+
+// Integration regression: published listing, monthly pricing, cancellation, view tracking and metrics.
+const direct={id:approvalDraft,start:'2027-04-01',end:'2027-05-02',guests:2};
+r=await call('/api/bookings/quote',direct,guest);assert.equal(r.status,200);const dq=await r.json();assert.equal(dq.units,2);assert.equal(dq.total,160);
+r=await call('/api/bookings/request',{...direct,expectedTotal:dq.total},guest);assert.equal(r.status,201);const directId=(await r.json()).id;
+r=await call('/api/bookings/cancel',{id:directId},host);assert.equal(r.status,403);
+r=await call('/api/bookings/cancel',{id:directId},guest2Feature);assert.equal(r.status,409);
+r=await call('/api/bookings/cancel',{id:directId},guest);assert.equal(r.status,200);assert.ok((await r.json()).cancelled_at);
+r=await call('/api/bookings/cancel',{id:directId},guest);assert.equal(r.status,409);
+r=await call('/api/test-bookings',undefined,guest);assert.ok((await r.json()).requests.find(x=>x.id===directId).cancelled_at);
+r=await call('/api/bookings/request',{...direct,expectedTotal:dq.total},guest);assert.equal(r.status,201);
+const newId=(await r.json()).id;r=await call('/api/test-bookings/decide',{id:newId,status:'accepted'},host);assert.equal(r.status,200);
+r=await call('/api/bookings/cancel',{id:newId},guest);assert.equal(r.status,409);
+const view={id:approvalDraft,visitor:'a'.repeat(32)};
+r=await call('/api/listing-view',view,host);assert.equal(r.status,200);assert.equal((await r.json()).tracked,false);
+r=await call('/api/listing-view',view,guest);assert.equal(r.status,200);assert.equal((await r.json()).tracked,true);
+r=await call('/api/listing-view',view,guest);assert.equal(r.status,200);assert.equal((await r.json()).tracked,false);
+r=await call('/api/dashboard',undefined,host);assert.equal(r.status,200);const mergedDash=await r.json();assert.equal(mergedDash.hostMetrics.views30d,1);assert.ok(mergedDash.hostMetrics.monthly.some(x=>x.month===new Date().toISOString().slice(0,7)&&x.requests>=2));
+console.log('Integrated public booking, guest withdrawal, host acceptance, monthly pricing, view deduplication and dashboard analytics passed.');
 r=await call('/api/auth/logout',{},host);assert.equal(r.status,200);r=await call('/api/me',undefined,host);assert.equal((await r.json()).user,null);
-r=await call('/api/listings');const publicListings=(await r.json()).listings;assert.equal(publicListings.length,8);assert.ok(!publicListings.some(x=>x.id===id));r=await call('/api/drafts/publish',{id},host);assert.equal(r.status,405);
+r=await call('/api/listings');const publicListings=(await r.json()).listings;assert.equal(publicListings.length,9);assert.ok(publicListings.some(x=>x.id===approvalDraft));assert.ok(!publicListings.some(x=>x.id===id||x.id===rejectedDraft));r=await call('/api/drafts/publish',{id},host);assert.equal(r.status,405);
 console.log('Auth integration: registration, sessions, roles, ownership, CSRF, login, logout, calendar ranges, iCal import/export, source isolation, booking quotes, atomic acceptance, overlap protection, private messages, unread, rate limits, role dashboard metrics, filtered requests, completed-stay reviews, rating averages, owner replies, and demo listings passed.');
