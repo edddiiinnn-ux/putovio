@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import worker from './worker.mjs';
-const env={DB:{prepare:sql=>({all:async()=>({results:[{id:'test-demo',title:'demo',price:50}]})})}};
+const bound=[];const env={DB:{prepare:sql=>{const stmt={bind:(...params)=>{bound.push({sql,params});return stmt},all:async()=>({results:[{id:'test-demo',title:'demo',price:50}]})};return stmt}}};
 const call=(path,method='GET')=>worker.fetch(new Request('https://test.example'+path,{method}),env);
 let r=await call('/');assert.equal(r.status,200);assert.match(await r.text(),/Tvoj smještaj/);assert.match(r.headers.get('X-Robots-Tag'),/noindex/);
 r=await call('/api/listings');assert.equal(r.status,200);assert.equal((await r.json()).listings.length,1);
-r=await call('/api/listings?location=Sarajevo&country=Bosna%20i%20Hercegovina&type=Apartman&guests=2&min_price=20&max_price=80&amenity=Wi-Fi');assert.equal(r.status,200);const searchJson=await r.json();assert.equal(searchJson.demo,true);assert.equal(searchJson.filters.location,'Sarajevo');assert.equal(searchJson.filters.country,'Bosna i Hercegovina');assert.equal(searchJson.filters.type,'Apartman');assert.equal(searchJson.filters.guests,2);assert.equal(searchJson.filters.min_price,20);assert.equal(searchJson.filters.max_price,80);assert.equal(searchJson.filters.amenity,'Wi-Fi');
+r=await call('/api/listings?location=Sarajevo&country=Bosna%20i%20Hercegovina&type=Apartman&guests=2&min_price=20&max_price=80&amenity=Wi-Fi');assert.equal(r.status,200);const searchJson=await r.json();assert.equal(searchJson.demo,true);assert.equal(searchJson.filters.location,'Sarajevo');assert.equal(searchJson.filters.country,'Bosna i Hercegovina');assert.equal(searchJson.filters.type,'Apartman');assert.equal(searchJson.filters.guests,2);assert.equal(searchJson.filters.min_price,20);assert.equal(searchJson.filters.max_price,80);assert.equal(searchJson.filters.amenity,'Wi-Fi');assert.equal(bound.length,1);assert.equal(bound[0].params.length,9);assert.ok(bound[0].sql.includes('guests>=?'));assert.ok(bound[0].sql.includes('price>=?'));assert.ok(bound[0].sql.includes('instr'));
 r=await call('/api/health');assert.equal((await r.json()).project,'putovio-preview');
 r=await call('/api/listings','POST');assert.equal(r.status,405);
 r=await call('/missing');assert.equal(r.status,404);
