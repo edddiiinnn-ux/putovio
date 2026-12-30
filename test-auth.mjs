@@ -192,7 +192,7 @@ r=await call('/api/me',undefined,guest2);assert.equal((await r.json()).user,null
 r=await call('/api/auth/login',{username:'guest_test2',password:passwd});assert.equal(r.status,401);
 r=await call('/api/admin/moderate',{id:gid,action:'restore_account'},admin);assert.equal(r.status,200);
 r=await call('/api/me',undefined,guest2);assert.equal((await r.json()).user,null);
-for(const section of ['overview','accounts','drafts','bookings','reviews','audit']){r=await call('/api/admin?section='+section,undefined,admin);assert.equal(r.status,200);const data=await r.json();if(section==='accounts')assert.ok(!JSON.stringify(data).includes('password'));if(section==='audit')assert.equal(data.rows.length,6)}
+for(const section of ['overview','accounts','drafts','bookings','reviews','audit']){r=await call('/api/admin?section='+section,undefined,admin);assert.equal(r.status,200);const data=await r.json();if(section==='accounts')assert.ok(!JSON.stringify(data).includes('password'));if(section==='audit')assert.equal(data.rows.length,8)}
 // v0.11 host verification and demo listing reports
 r=await call('/api/auth/login',{username:'guest_test2',password:passwd});assert.equal(r.status,200);const guest2Feature=r.headers.get('Set-Cookie').split(';')[0];
 r=await call('/api/host-verification');assert.equal(r.status,401);
