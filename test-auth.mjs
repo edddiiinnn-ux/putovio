@@ -176,7 +176,7 @@ r=await call('/api/admin/moderate',{id,action:'pause'},admin);assert.equal(r.sta
 r=await call('/api/drafts',{...draft,title:'Approval test'},host);assert.equal(r.status,201);const approvalDraft=(await r.json()).id;
 assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(approvalDraft).publication_status,'draft');
 r=await call('/api/drafts/submit',{id:approvalDraft},guest);assert.equal(r.status,403);
-r=await call('/api/drafts/submit',{id:approvalDraft},host2);assert.equal(r.status,404);
+r=await call('/api/drafts/submit',{id:approvalDraft},host2);assert.equal(r.status,409);
 r=await call('/api/drafts/submit',{id:approvalDraft},host);assert.equal(r.status,200);assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(approvalDraft).publication_status,'pending');
 r=await call('/api/drafts/update',{...draft,id:approvalDraft,title:'Should not edit pending'},host);assert.equal(r.status,404);
 r=await call('/api/admin/moderate',{id:approvalDraft,action:'approve_listing'},host);assert.equal(r.status,403);
