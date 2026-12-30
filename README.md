@@ -1,4 +1,4 @@
-# PUTOVIO — razvojni prototip v0.11
+# PUTOVIO — razvojni prototip v0.12
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -51,3 +51,7 @@ Migracija 0008 uvodi zasebnu administratorsku autorizaciju, suspenziju računa u
 
 ## Verifikacija testnih domaćina i prijave demo oglasa (v0.11)
 Migracija 0009 uvodi samopotvrdu domaćina s administrativnim pregledom (pending/verified/rejected) i prijave demo oglasa po testnom gostu. Administrator može odobriti/odbiti verifikaciju ili pregledati/odbaciti prijavu, uz audit zapis. Testna oznaka verificiranog domaćina nije službena provjera identiteta niti sigurnosna garancija. Ne učitavati dokumente, brojeve identifikacije ili stvarne lične podatke. Prijave se odnose samo na 8 demonstracijskih oglasa; jedna prijava po računu i demo oglasu. Sve ostaje razvojno i bez stvarnih rezervacija, naplate ili provizije.
+
+
+## Napredna pretraga i filteri (v0.12)
+Demo kataloška pretraga podržava lokaciju (grad/država/naziv), državu, vrstu smještaja, minimalni broj gostiju, min/max cijenu i tačan sadržaj (Wi-Fi, parking, kuhinja, klima, bazen, kamin), uz sortiranje po cijeni ili kapacitetu. API koristi parametrizirane upite. Datum dolaska/odlaska ostaje informativan za demo oglase: stvarna raspoloživost nije spojena sa statičkim demo listingom, pa se ne prikazuje tvrdnja o slobodnom terminu. Nema novih tabela, rezervacija, naplate ni provizije.
