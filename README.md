@@ -1,4 +1,4 @@
-# PUTOVIO — razvojni prototip v0.8
+# PUTOVIO — razvojni prototip v0.9
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -31,6 +31,9 @@ Migracija 0006 dodaje razgovor po testnom zahtjevu. Samo njegov gost i vlasnik n
 ## Kontrolne ploče (v0.8)
 Odvojeni paneli domaćina i gosta s pregledom broja testnih zahtjeva, prihvaćenih, onih na čekanju i nepročitanih poruka (izračun iz D1, samo za prijavljeni račun). Domaćin ima privatne nacrte s pretragom po nazivu/gradu, uređivanjem, kalendarom i testnom šifrom. Gost pristupa svojim testnim zahtjevima, porukama i lokalno sačuvanim demo smještajima. Prikaz do pet nedavnih zahtjeva, filteri statusa i nepročitanih poruka (do 100 najnovijih po filteru), bez novih baza, servisa ili javnih oglasa.
  
+## Privatne testne recenzije (v0.9)
+Migracija 0007 dodaje jednu recenziju po testnom zahtjevu. Samo njegov gost može ocijeniti 1–5 cijelih zvjezdica uz tekst od 1–1000 znakova, nakon prihvaćenog testnog boravka kojem je datum odlaska prošao (strogo prije trenutnog UTC datuma). Vlasnik vidi recenzije svog nacrta, prosječnu ocjenu i broj recenzija te može ostaviti jedan testni odgovor po recenziji. Gost vidi svoju recenziju, odgovor i agregiranu ocjenu povezanog nacrta. Nema recenzija na javnim demo oglasima, objave, administratorske moderacije niti stvarnih boravaka. Tekst se prikazuje kao običan tekst, ne HTML. Koristiti samo izmišljene podatke.
+
 ## Prioriteti prije pravog lansiranja
 1. GitHub repo ostaje javan po odluci vlasnika, bez tajni i privatne konfiguracije. Automatizovati testove/deploy samo na PUTOVIO dev resurse.
 2. Testna registracija, prijava, uloge i autorizacija su uvedene. Dodati provjeru emaila, oporavak računa, produkcijsko sigurnosno testiranje i moderaciju.
