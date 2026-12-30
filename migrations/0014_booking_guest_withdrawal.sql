@@ -1,5 +1,5 @@
-CREATE TEMP TABLE _booking_messages_backup AS SELECT * FROM preview_booking_messages;
-CREATE TEMP TABLE _booking_reviews_backup AS SELECT * FROM preview_booking_reviews;
+CREATE TABLE _booking_messages_backup AS SELECT * FROM preview_booking_messages;
+CREATE TABLE _booking_reviews_backup AS SELECT * FROM preview_booking_reviews;
 
 DROP TRIGGER preview_booking_accept_guard;
 DROP TRIGGER preview_booking_accept_nights;
