@@ -120,3 +120,7 @@ Public display defaults to BAM (KM), using the CBBH fixed rate EUR 1 = BAM 1.955
 - Integrisan PR #32: modernizovan izgled administracije, sortiranje tabela, prošireni administrativni alati za identitet i rizike. Javna stranica, API poslovna pravila, korisnički podaci i D1 migracije nisu mijenjani.
 - PR #2–#28 koji su i dalje bili otvoreni provjereni su prema commit historiji; #29–#31 imaju iste funkcionalnosti i SQL pod brojevima 0018 i 0019. Ne ponavljati stare migracije.
 - Jedini aktivni CI na `main` je `putovio-regression.yml` (Node 24, provjera generiranog Workera, svi regresijski testovi, concurrency po ref-u, ručno pokretanje). Stari workflow ostaje u Git historiji. Automatski deploy nije uključen.
+
+
+### v0.41 — zaseban otvoreni imenik smještaja BiH
+Migracija 0025 dodaje izoliranu ODbL bazu, zahtjeve za vlasništvo/ispravku/uklanjanje i reverzibilnu vidljivost. Imenik /imenik-bih nije dio aktivnih oglasa niti rezervacijskog toka. [Izvor, postupak uvoza i licenca](scripts/BiH-DIRECTORY.md).
