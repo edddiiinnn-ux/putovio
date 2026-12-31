@@ -2,18 +2,18 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from './worker.mjs';
-const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql','0013_category_details.sql','0014_booking_guest_withdrawal.sql','0015_listing_views.sql','0016_growth.sql','0017_rental_family_currency.sql','0018_host_registration_details.sql','0019_booking_child_ages.sql','0020_stay_wants.sql','0021_contact_calendar.sql','0022_experience.sql','0023_trust_tools.sql','0024_password_reset.sql','0025_bih_directory.sql','0026_shared_trips.sql','0027_special_offers.sql','0028_host_operations.sql','0029_mail_delivery.sql','0030_direct_contact.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
+const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_demo.sql','0002_accounts_drafts.sql','0003_draft_photos.sql','0004_availability.sql','0005_test_booking_requests.sql','0006_test_messages.sql','0007_test_reviews.sql','0008_test_admin.sql','0009_host_verification_reports.sql','0010_host_profiles.sql','0011_listing_approval.sql','0012_listing_categories.sql','0013_category_details.sql','0014_booking_guest_withdrawal.sql','0015_listing_views.sql','0016_growth.sql','0017_rental_family_currency.sql','0018_host_registration_details.sql','0019_booking_child_ages.sql','0020_stay_wants.sql','0021_contact_calendar.sql','0022_experience.sql','0023_trust_tools.sql','0024_password_reset.sql','0025_bih_directory.sql','0026_shared_trips.sql','0027_special_offers.sql','0028_host_operations.sql','0029_mail_delivery.sql','0030_direct_contact.sql','0031_terms_acceptance.sql'])sql.exec(readFileSync(new URL('./migrations/'+f,import.meta.url),'utf8'));
 const DB={async batch(statements){sql.exec('BEGIN');try{const out=[];for(const statement of statements)out.push(await statement.run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}},prepare(query){const st=sql.prepare(query);const wrap=(args=[])=>({bind:(...p)=>wrap(p),first:async()=>st.get(...args)||null,all:async()=>({results:st.all(...args)}),run:async()=>st.run(...args)});return wrap()}};
 const origin='https://preview.test';const call=(path,body,cookie='',from=origin)=>worker.fetch(new Request(origin+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{Origin:from,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)}),{DB});
 const passwd='Unique-Test-Only-2026!';
-let r=await call('/api/auth/register',{username:'host_test',password:passwd,role:'host',first_name:'Test',last_name:'Host',address:'Test address 1',email:'host1@example.test',phone:'+387 000000'});assert.equal(r.status,201);const host=r.headers.get('Set-Cookie').split(';')[0];assert.match(r.headers.get('Set-Cookie'),/HttpOnly; Secure; SameSite=Strict/);
+let r=await call('/api/auth/register',{accept_terms:true,terms_version:'2026-12-31.v1',username:'host_test',password:passwd,role:'host',first_name:'Test',last_name:'Host',address:'Test address 1',email:'host1@example.test',phone:'+387 000000'});assert.equal(r.status,201);const host=r.headers.get('Set-Cookie').split(';')[0];assert.match(r.headers.get('Set-Cookie'),/HttpOnly; Secure; SameSite=Strict/);
 r=await call('/api/me',undefined,host);assert.equal((await r.json()).user.role,'host');
 const draft={title:'Test kuća',city:'Test',country:'Bosna i Hercegovina',type:'Kuća',category_key:'stanovi-dugorocno',minimum_months:'6',deposit_eur:'300',utilities_included:'yes',guests:3,price:80,amenities:'wifi',description:'Test only'};
 r=await call('/api/drafts',draft);assert.equal(r.status,401);
 r=await call('/api/drafts',draft,host,'https://evil.test');assert.equal(r.status,403);
 r=await call('/api/drafts',draft,host);assert.equal(r.status,201);const id=(await r.json()).id;assert.equal(sql.prepare('SELECT publication_status FROM preview_drafts WHERE id=?').get(id).publication_status,'draft');assert.equal(sql.prepare('SELECT category_key FROM preview_drafts WHERE id=?').get(id) .category_key,'stanovi-dugorocno');assert.equal(JSON.parse(sql.prepare('SELECT category_details FROM preview_drafts WHERE id=?').get(id).category_details).minimum_months,6);
 r=await call('/api/drafts',undefined,host);assert.equal((await r.json()).drafts.length,1);
-r=await call('/api/auth/register',{username:'host_test2',password:passwd,role:'host',first_name:'Test',last_name:'Host',address:'Test address 2',email:'host2@example.test',phone:'+387 000001'});assert.equal(r.status,201);const host2=r.headers.get('Set-Cookie').split(';')[0];
+r=await call('/api/auth/register',{accept_terms:true,terms_version:'2026-12-31.v1',username:'host_test2',password:passwd,role:'host',first_name:'Test',last_name:'Host',address:'Test address 2',email:'host2@example.test',phone:'+387 000001'});assert.equal(r.status,201);const host2=r.headers.get('Set-Cookie').split(';')[0];
 r=await call('/api/drafts',undefined,host2);assert.equal((await r.json()).drafts.length,0);
 const photos=['photo-1600596542815-ffad4c1539a9','photo-1522708323590-d24dbb6b0267'];
 r=await call('/api/drafts/update',{...draft,id,title:'Uređen privatni test',photos},host2);assert.equal(r.status,404);
@@ -28,7 +28,7 @@ r=await call('/api/drafts/update',{...draft,id,photos:[]},host);assert.equal(r.s
 r=await call('/api/drafts',undefined,host);assert.deepEqual((await r.json()).drafts[0].photos,[]);
 r=await call('/api/drafts/delete',{id},host2);assert.equal(r.status,200);
 r=await call('/api/drafts',undefined,host);assert.equal((await r.json()).drafts.length,1);
-r=await call('/api/auth/register',{username:'guest_test',password:passwd,role:'guest'});assert.equal(r.status,201);const guest=r.headers.get('Set-Cookie').split(';')[0];r=await call('/api/drafts',draft,guest);assert.equal(r.status,403);r=await call('/api/drafts/update',{...draft,id,photos},guest);assert.equal(r.status,403);
+r=await call('/api/auth/register',{accept_terms:true,terms_version:'2026-12-31.v1',username:'guest_test',password:passwd,role:'guest'});assert.equal(r.status,201);const guest=r.headers.get('Set-Cookie').split(';')[0];r=await call('/api/drafts',draft,guest);assert.equal(r.status,403);r=await call('/api/drafts/update',{...draft,id,photos},guest);assert.equal(r.status,403);
 const cal='/api/calendar?id='+id+'&month=2027-01',period={id,start:'2027-01-03',end:'2027-01-06',action:'block'};
 r=await call(cal);assert.equal(r.status,401);
 r=await call(cal,undefined,guest);assert.equal(r.status,403);
@@ -81,7 +81,7 @@ r=await call('/api/test-bookings/quote',req,guest);assert.equal(r.status,200);co
 r=await call('/api/test-bookings/request',{...req,expectedTotal:1},guest);assert.equal(r.status,409);
 r=await call('/api/test-bookings/request',{...req,expectedTotal:240},guest);assert.equal(r.status,201);const booking1=(await r.json()).id;
 r=await call('/api/test-bookings/request',{...req,expectedTotal:240},guest);assert.equal(r.status,409);
-r=await call('/api/auth/register',{username:'guest_test2',password:passwd,role:'guest'});assert.equal(r.status,201);const guest2=r.headers.get('Set-Cookie').split(';')[0];
+r=await call('/api/auth/register',{accept_terms:true,terms_version:'2026-12-31.v1',username:'guest_test2',password:passwd,role:'guest'});assert.equal(r.status,201);const guest2=r.headers.get('Set-Cookie').split(';')[0];
 r=await call('/api/test-bookings/request',{...req,expectedTotal:240},guest2);assert.equal(r.status,201);const booking2=(await r.json()).id;
 r=await call('/api/test-bookings',undefined,host2);assert.deepEqual((await r.json()).requests,[]);
 r=await call('/api/test-bookings',undefined,guest2);assert.deepEqual((await r.json()).requests.map(x=>x.id),[booking2]);
@@ -163,7 +163,7 @@ r=await call('/api/test-reviews/reply',{booking:past1,body:'Drugi odgovor'},host
 r=await call('/api/test-reviews?booking='+past1,undefined,guest);assert.equal((await r.json()).review.owner_reply,'Testni odgovor');
 r=await call('/api/drafts',undefined,host);const rated=(await r.json()).drafts.find(x=>x.id===id);assert.equal(rated.review_average,4);assert.equal(rated.review_count,2);
 r=await call('/api/test-bookings',undefined,guest);assert.equal((await r.json()).requests.find(x=>x.id===past1).has_review,1);
-r=await call('/api/auth/register',{username:'admin_test',password:passwd,role:'guest'});assert.equal(r.status,201);const admin=r.headers.get('Set-Cookie').split(';')[0];const adminUser=(await r.json()).user;assert.equal(adminUser.is_admin,0);
+r=await call('/api/auth/register',{accept_terms:true,terms_version:'2026-12-31.v1',username:'admin_test',password:passwd,role:'guest'});assert.equal(r.status,201);const admin=r.headers.get('Set-Cookie').split(';')[0];const adminUser=(await r.json()).user;assert.equal(adminUser.is_admin,0);
 r=await call('/api/admin',undefined,admin);assert.equal(r.status,403);
 sql.prepare('INSERT INTO preview_admins(account_id,granted_at) VALUES(?,?)').run(adminUser.id,Date.now());
 r=await call('/api/me',undefined,admin);assert.equal((await r.json()).user.is_admin,1);
@@ -302,10 +302,10 @@ const growPeriod={id:growId,start:'2099-06-01',end:'2099-06-08',guests:2};
 r=await call('/api/bookings/quote',growPeriod);const growthQuote=await r.json();assert.equal(growthQuote.subtotal,720);assert.equal(growthQuote.discount,72);assert.equal(growthQuote.total,648);
 r=await call('/api/bookings/request',{...growPeriod,expectedTotal:720},guest);assert.equal(r.status,409);
 r=await call('/api/auth/capabilities');assert.deepEqual(await r.json(),{email:false,google:false,password_reset:false,email_limited:false});
-r=await call('/api/auth/email/start',{email:'example@example.test',role:'guest'});assert.equal(r.status,503);
+r=await call('/api/auth/email/start',{accept_terms:true,terms_version:'2026-12-31.v1',email:'example@example.test',role:'guest'});assert.equal(r.status,503);
 const sent=[];const fakeEnv={DB,APP_ORIGIN:origin,EMAIL_FROM:'noreply@example.test',EMAIL:{send:async m=>{sent.push(m);return {messageId:'test'}}}};
 const fakeCall=(path,body,ip='192.0.2.24')=>worker.fetch(new Request(origin+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify(body)}),fakeEnv);
-r=await fakeCall('/api/auth/email/start',{email:'qa@example.test',role:'guest',return_path:'/'});assert.equal(r.status,200);assert.equal(sent.length,1);const mailToken=sent[0].text.match(/#email_token=([a-f0-9]{64})/)[1];
+r=await fakeCall('/api/auth/email/start',{accept_terms:true,terms_version:'2026-12-31.v1',email:'qa@example.test',role:'guest',return_path:'/'});assert.equal(r.status,200);assert.equal(sent.length,1);const mailToken=sent[0].text.match(/#email_token=([a-f0-9]{64})/)[1];
 r=await fakeCall('/api/auth/email/complete',{token:mailToken});assert.equal(r.status,200);const emailUser=(await r.json()).user;assert.equal(emailUser.role,'guest');const mailGuest=r.headers.get('Set-Cookie').split(';')[0];
 r=await fakeCall('/api/auth/email/complete',{token:mailToken});assert.equal(r.status,400);
 sql.prepare('INSERT INTO preview_identities(account_id,email,created_at) VALUES(?,?,?)').run(hostId,'qa-host@example.test',Date.now());
@@ -461,7 +461,7 @@ const resetCalls=[];const resetEnv={DB,APP_ORIGIN:origin,EMAIL_FROM:'test@exampl
 const resetCall=(path,b,c='',ip='192.0.2.199',from=origin)=>worker.fetch(new Request(origin+path,{method:b===undefined?'GET':'POST',headers:{...(b===undefined?{}:{Origin:from,'Content-Type':'application/json'}),'CF-Connecting-IP':ip,Cookie:c},body:b===undefined?undefined:JSON.stringify(b)}),resetEnv);
 r=await call('/api/auth/reset/start',{username:'guest_test',email:'verify@example.test'});assert.equal(r.status,503);
 r=await resetCall('/reset-password');assert.equal(r.status,200);assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/unpkg|unsafe-eval/);assert.match(await r.text(),/Zaboravljena lozinka/);
-r=await resetCall('/api/auth/register',{username:'reset_guest',password:passwd,role:'guest'});assert.equal(r.status,201);const resetSession=r.headers.get('Set-Cookie').split(';')[0];const resetId=(await r.json()).user.id;
+r=await resetCall('/api/auth/register',{accept_terms:true,terms_version:'2026-12-31.v1',username:'reset_guest',password:passwd,role:'guest'});assert.equal(r.status,201);const resetSession=r.headers.get('Set-Cookie').split(';')[0];const resetId=(await r.json()).user.id;
 r=await resetCall('/api/contact/start',{kind:'phone',value:'+38761000000'},resetSession);assert.equal(r.status,403);
 r=await resetCall('/api/auth/reset/start',{username:'reset_guest',email:'reset@example.test'});assert.equal(r.status,200);assert.equal(resetCalls.length,0);
 r=await resetCall('/api/contact/start',{kind:'email',value:'reset@example.test'},resetSession);assert.equal(r.status,200);const resetOtp=resetCalls[0].text.match(/\b\d{6}\b/)[0];
@@ -486,7 +486,7 @@ r=await call('/api/bih-directory?q=Sarajevo');assert.equal(r.status,200);let dir
 r=await call('/api/bih-directory/export');assert.equal((await r.json()).objects.length,1);
 r=await call('/api/bih-directory/request',{osm_id:'node/123',kind:'claim',note:'Test claim'});assert.equal(r.status,401);
 r=await call('/api/bih-directory/request',{osm_id:'node/123',kind:'claim',note:'Test claim'},guest);assert.equal(r.status,403);
-sql.exec('DELETE FROM preview_auth_limits');r=await call('/api/auth/login',{username:'host_test',password:passwd});assert.equal(r.status,200);const dirHost=r.headers.get('Set-Cookie').split(';')[0];r=await call('/api/bih-directory/request',{osm_id:'node/123',kind:'claim',note:'Test claim'},dirHost);assert.equal(r.status,201);r=await call('/api/bih-directory/request',{osm_id:'node/123',kind:'claim',note:'Test claim'},dirHost);assert.equal(r.status,409);
+r=await call('/api/auth/login',{username:'host_test',password:passwd});assert.equal(r.status,200);const dirHost=r.headers.get('Set-Cookie').split(';')[0];r=await call('/api/bih-directory/request',{osm_id:'node/123',kind:'claim',note:'Test claim'},dirHost);assert.equal(r.status,201);r=await call('/api/bih-directory/request',{osm_id:'node/123',kind:'claim',note:'Test claim'},dirHost);assert.equal(r.status,409);
 r=await call('/api/bih-directory/admin');assert.equal(r.status,403);
 r=await call('/api/bih-directory/admin',{osm_id:'node/123',action:'hide'},dirHost);assert.equal(r.status,403);
 r=await call('/imenik-bih');assert.equal(r.status,200);const dirHTML=await r.text();assert.match(dirHTML,/Nepotvrđen objekat/);new Function(dirHTML.match(/<script>([\s\S]*?)<\/script>/)[1]);
@@ -587,7 +587,7 @@ r=await call('/api/ops/disputes',{action:'resolve',id:case46,response:'Testni od
 r=await call('/api/ops/disputes',undefined,guest);assert.equal((await r.json()).tickets.find(t=>t.id===case46).status,'resolved');
 // Use separate account to avoid prior auth limit.
 sql.prepare('DELETE FROM preview_auth_limits').run();
-r=await call('/api/auth/register',{username:'secure46',password:passwd,role:'guest'});assert.equal(r.status,201);const secure46=r.headers.get('Set-Cookie').split(';')[0];
+r=await call('/api/auth/register',{accept_terms:true,terms_version:'2026-12-31.v1',username:'secure46',password:passwd,role:'guest'});assert.equal(r.status,201);const secure46=r.headers.get('Set-Cookie').split(';')[0];
 r=await call('/api/ops/2fa',{action:'setup',password:'bad-password'},secure46);assert.equal(r.status,401);
 r=await call('/api/ops/2fa',{action:'setup',password:passwd},secure46);assert.equal(r.status,200);const {secret:secret46}=await r.json();assert.match(secret46,/^[A-Z2-7]{32}$/);
 const base46='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits46=0,val46=0,bytes46=[];for(const c of secret46){val46=(val46<<5)|base46.indexOf(c);bits46+=5;if(bits46>=8)bytes46.push((val46>>>(bits46-=8))&255)}
@@ -621,9 +621,9 @@ r=await call('/api/listing-contact?id='+familyId,undefined,guest);assert.equal((
 const mail47=[],restricted47={...fakeEnv,EMAIL_MODE:'verified_only',EMAIL_ALLOWED_RECIPIENTS:'qa@example.test,qa-host@example.test',EMAIL:{send:async data=>{mail47.push(data);return {messageId:'test'}}}};
 const call47=(path,b,c='',ip='192.0.2.211')=>worker.fetch(new Request(origin+path,{method:b===undefined?'GET':'POST',headers:{...(b===undefined?{}:{Origin:origin,'Content-Type':'application/json'}),'CF-Connecting-IP':ip,Cookie:c},body:b===undefined?undefined:JSON.stringify(b)}),restricted47);
 r=await call47('/api/auth/capabilities');assert.deepEqual(await r.json(),{email:true,google:false,password_reset:true,email_limited:true});
-r=await call47('/api/auth/email/start',{email:'not-approved@example.test',role:'guest'});assert.equal(r.status,503);assert.equal(mail47.length,0);
+r=await call47('/api/auth/email/start',{accept_terms:true,terms_version:'2026-12-31.v1',email:'not-approved@example.test',role:'guest'});assert.equal(r.status,503);assert.equal(mail47.length,0);
 r=await call47('/api/contact/start',{kind:'email',value:'not-approved@example.test'},growthHost);assert.equal(r.status,503);assert.equal(mail47.length,0);
-r=await call47('/api/auth/email/start',{email:'qa@example.test',role:'guest'});assert.equal(r.status,200);assert.equal(mail47.length,1);
+r=await call47('/api/auth/email/start',{accept_terms:true,terms_version:'2026-12-31.v1',email:'qa@example.test',role:'guest'});assert.equal(r.status,200);assert.equal(mail47.length,1);
 const token47=mail47[0].text.match(/#email_token=([a-f0-9]{64})/)[1];r=await call47('/api/auth/email/complete',{token:token47});assert.equal(r.status,200);
 r=await call47('/api/auth/email/complete',{token:token47});assert.equal(r.status,400);
 r=await call47('/api/auth/reset/start',{username:'reset_guest',email:'reset@example.test'});assert.equal(r.status,200);assert.equal(mail47.length,1);
@@ -638,3 +638,18 @@ assert.ok(mail47.some(m=>m.subject==='Gost je povukao upit'&&m.to==='qa-host@exa
 assert.ok(mail47.every(m=>['qa@example.test','qa-host@example.test'].includes(m.to)));
 assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(),[]);
 console.log('v0.47: direct contact opt-in, hidden/unpublished listings, guest-only visibility, revocation, restricted verified recipients, single-use login and withdrawal notification passed.');
+
+// v0.48: consent must be explicit, current and persisted atomically.
+
+const consentBase={username:'consent_missing',password:passwd,role:'guest'};
+for(const invalid of [{},{accept_terms:false,terms_version:'2026-12-31.v1'},{accept_terms:true,terms_version:'old'}]){
+ r=await call('/api/auth/register',{...consentBase,...invalid});assert.equal(r.status,400);
+}
+assert.equal(sql.prepare('SELECT count(*) n FROM preview_accounts WHERE username=?').get(consentBase.username).n,0);
+r=await call('/api/auth/register',{...consentBase,accept_terms:true,terms_version:'2026-12-31.v1'});assert.equal(r.status,201);const consentUser=(await r.json()).user;
+const record=sql.prepare('SELECT * FROM putovio_terms_acceptance WHERE account_id=?').get(consentUser.id);
+assert.equal(record.terms_version,'2026-12-31.v1');assert.equal(record.method,'password');assert.ok(record.accepted_at>0);
+const mailCount=mail47.length;
+r=await call47('/api/auth/email/start',{email:'qa@example.test',role:'guest'});assert.equal(r.status,400);assert.equal(mail47.length,mailCount);
+assert.ok(sql.prepare("SELECT count(*) n FROM putovio_terms_acceptance WHERE method='email' AND terms_version='2026-12-31.v1'").get().n>0);
+console.log('v0.48: missing, unchecked and stale terms rejected, password and email acceptance persisted.');

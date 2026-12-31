@@ -39,7 +39,7 @@ const savedFetch=globalThis.fetch;globalThis.fetch=async()=>new Response(JSON.st
 try{r=await call('/api/fx');const fx=await r.json();assert.equal(fx.rates.BAM,1.95583);assert.equal(fx.rates.EUR,1);assert.equal(fx.rates.USD,1.05);assert.equal(fx.indicative,true)}finally{globalThis.fetch=savedFetch}
 console.log('Regional languages, fixed BAM and indicative FX rates passed.');
 
-const adminRes=await call('/admin');assert.equal(adminRes.status,200);const adminHtml=await adminRes.text();assert.match(adminHtml,/sortAnnouncement/);assert.match(adminHtml,/aria-sort/);assert.match(adminHtml,/\['identity','Identitet'\]/);assert.match(adminHtml,/\['risk','Rizik oglasa'\]/);assert.match(adminHtml,/Administratorska prijava/);assert.equal((await (await call('/api/health')).json()).version,'0.47-mail-safety');console.log('v0.40: modern admin UI, table sorting, identity and risk tools and version passed.');
+const adminRes=await call('/admin');assert.equal(adminRes.status,200);const adminHtml=await adminRes.text();assert.match(adminHtml,/sortAnnouncement/);assert.match(adminHtml,/aria-sort/);assert.match(adminHtml,/\['identity','Identitet'\]/);assert.match(adminHtml,/\['risk','Rizik oglasa'\]/);assert.match(adminHtml,/Administratorska prijava/);assert.equal((await (await call('/api/health')).json()).version,'0.48-terms');console.log('v0.40: modern admin UI, table sorting, identity and risk tools and version passed.');
 // New UI helper checks: per-account/mode session draft isolation and completion score.
 const util42=html.slice(html.indexOf('function draftSessionKey(mode)'),html.indexOf('function copyProperty(x)'));
 const draft42=new Function('const memory=new Map(); const sessionStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};let account={id:"host-a",role:"host"};'+util42+';return {readUnfinished,writeUnfinished,listingCompleteness,account:v=>{account=v}}')();
@@ -49,3 +49,11 @@ assert.match(html,/function guestMultiInquiry\(/);assert.match(html,/expectedTot
 console.log('v0.42 UI helpers, scoped temporary draft, completion, bulk inquiry and flexible dates code passed.');
 const tripTest=new Function(html.slice(html.indexOf('function tripKey('),html.indexOf('function tripPlanner('))+';return tripDates')();
 assert.equal(tripTest('2028-02-29','2028-03-01'),true);assert.equal(tripTest('2027-02-29','2027-03-01'),false);assert.equal(tripTest('2027-03-01','2027-03-01'),false);
+
+const live48=(await import('./worker-live.mjs')).default;
+for(const path of ['/imenik-bih','/api/bih-directory','/api/bih-directory/request']){const rr=await live48.fetch(new Request('https://putovio.com'+path),{});assert.equal(rr.status,404);}
+const liveHome48=await (await live48.fetch(new Request('https://putovio.com/'),{})).text();
+assert.doesNotMatch(liveHome48,/<a href="\/imenik-bih"/);assert.match(liveHome48,/accept_terms/);
+const liveLegal48=await (await live48.fetch(new Request('https://putovio.com/uslovi'),{})).text();
+assert.match(liveLegal48,/2026-12-31.v1/);
+console.log('v0.48: live directory routes disabled, navigation removed, terms visible.');
