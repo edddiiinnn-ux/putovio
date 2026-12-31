@@ -111,3 +111,9 @@ Migracija 0025 dodaje izoliranu ODbL bazu, zahtjeve za vlasništvo/ispravku/ukla
 - Poslovni centar: izvoz procijenjenih prihoda i popunjenosti u XLSX/PDF, vanjske rezervacije, popusti za prazne termine i stalne goste, promotivne PNG grafike. Popusti se ne sabiraju; server računa cijenu. I dalje nema naplate kroz Putovio.
 - `node build.mjs` izrađuje `worker.mjs` (preview, noindex) i `worker-live.mjs` (javna beta, indeksiranje javnih stranica). `node test.mjs && node test-auth.mjs` provjerava regresije. Produkcija koristi odvojenu D1 i odvojena R2 spremišta u EU. Ne kopirati testne oglase, rezervacije, recenzije ni privatne podatke drugih testnih računa. 
 - Javni domen: putovio.com, www preusmjerava na glavni domen, zakazani poslovi jednom na sat. Cloudflare Email Routing prosljeđuje kontakt/podrska/info/privacy. Slanje transakcijskih poruka, obnova lozinke e-mailom, Google OAuth i SMS nisu aktivirani bez njihovih pružalaca. Owner treba dovršiti identitet operatora, politiku privatnosti i pravni pregled. 
+
+### v0.47 — direktan kontakt i Cloudflare Free email
+
+- `0029_mail_delivery.sql` uključuje samo verificirane identitete ili verificirane kontakte u red e-pošte i dodaje obavijest o povlačenju zahtjeva.
+- `0030_direct_contact.sql` dodaje opcionalnu privatnu konfiguraciju telefona, WhatsAppa, Vibera i e-maila. Kontakt ide samo prijavljenom gostu za aktivan odobren oglas i samo uz izbor domaćina. Neprovjeren kontakt je označen kao takav; opt-out odmah prekida prikaz.
+- Putovio koristi Cloudflare Free: `EMAIL_MODE=verified_only`, `EMAIL_ALLOWED_RECIPIENTS` se postavlja u tajnom Worker bindingu, uz `EMAIL_FROM` i `APP_ORIGIN`. Native `EMAIL` send_email binding ima i provider-side allowlist. Nije omogućeno slanje proizvoljnim primaocima; tajne i adrese se ne čuvaju u GitHubu. E-mail prijava za druge korisnike nije dostupna; korisničko ime/lozinka i interni upiti/poruke ostaju dostupni.
