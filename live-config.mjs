@@ -1,11 +1,16 @@
 // Public beta wording and safeguards; preview build remains unchanged.
 const pairs=[
+ ['U pregledu koristi samo izmišljene podatke.','Unesi tačne podatke potrebne za svoj račun.'],
+ ['In the preview use fictional data only.','Enter accurate details required for your account.'],
+ ['Verwende in der Vorschau nur fiktive Daten.','Gib die für dein Konto erforderlichen korrekten Angaben ein.'],
+ ['Interaktivna mapa demo smještaja','Interaktivna mapa smještaja'],
+
  ['Razvojni pregled · svi oglasi i cijene su primjeri, a rezervacije su simulirane.','Javna beta · Besplatno povezivanje gostiju i domaćina. Plaćanje direktno domaćinu.'],
  ['Razvojni pregled · svi oglasi i cene su primeri, a rezervacije su simulirane.','Javna beta · Besplatno povezivanje gostiju i domaćina. Plaćanje direktno domaćinu.'],
  ['Razvojni predogled · oglasi in cene so primeri, rezervacije pa simulirane.','Javna beta · Brezplačna povezava gostov in gostiteljev. Plačilo neposredno gostitelju.'],
  ['Развоен преглед · огласите и цените се примери, а резервациите се симулирани.','Јавна бета · Бесплатно поврзување гости и домаќини. Директно плаќање.'],
  ['Razvojni pregled · izmišljeno korisničko ime i jedinstvena testna lozinka. Ne unosi stvarne lične podatke.','Izaberi korisničko ime i jedinstvenu, sigurnu lozinku. Ne dijeli osjetljive podatke.'],
- ['Razvojni pregled: koristi samo izmišljene testne podatke.','Javna beta: ne unosi osjetljive podatke.'],
+ ['Razvojni pregled: koristi samo izmišljene testne podatke.','Ne dijeli osjetljive podatke.'],
  ['Rezultati testnih boravaka; nisu potvrđene stvarne recenzije.','Ocjene korisnika nakon evidentiranih završenih boravaka.'],
  ['Ovo nije stvarna rezervacija niti obaveza plaćanja. Koristi samo izmišljene podatke i testnu šifru.','Putovio ne naplaćuje rezervacije. Uslove dogovaraš direktno s domaćinom.'],
  ['Samo učesnici ovog testnog zahtjeva imaju pristup razgovoru. Ne šalji stvarne lične podatke, kontakte ni podatke o plaćanju.','Samo učesnici zahtjeva imaju pristup razgovoru. Ne šalji osjetljive podatke ni podatke o kartici.'],
@@ -37,7 +42,7 @@ const pairs=[
  ['Datumi su informativni za demo oglase; stvarna dostupnost nije povezana.','Dostupnost se provjerava prema kalendaru domaćina; konačni termin potvrđuje domaćin.'],
  ['Dates are informational for demo listings; live availability is not connected.','Availability is checked against the host calendar; the host confirms the dates.'],
  ['Development preview · listings and prices are examples; bookings are simulated.','Public beta · Connect directly with hosts, without commission.'],
- ['Development preview: use fictional test data only.','Public beta: do not enter sensitive information.'],
+ ['Development preview: use fictional test data only.','Do not share sensitive information.'],
  ['Development preview · fictional username and unique test password. Do not enter real personal data.','Choose a username and a unique secure password. Do not share sensitive data.'],
  ['Prijava oglasa dostupna testnom računu gosta.','Prijava oglasa dostupna je gostu.'],
  ['putovio-preview','putovio-live'],['putovio-test.ics','putovio.ics']
