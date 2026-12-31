@@ -1,4 +1,4 @@
-# PUTOVIO — integrisana početna baza v0.40
+# PUTOVIO — razvojni prototip v0.12
 
 Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
@@ -6,16 +6,10 @@ Tvoj smještaj. Tvoja cijena. Tvoja zarada. Bez provizije.
 
 Preview: https://putovio-preview.edddiiinnn.workers.dev/
 
-## Aktualna početna baza (31.12.2026)
-
-Kanonizirani izvor za buduće izmjene je grana `main`. Zamrznuta referenca na ovo izdanje: `putovio-baseline-v0.40` (prethodna v0.39 ostaje sačuvana). Detalji o Cloudflare resursima, migracijama, testovima, objavama i otvorenim stavkama nalaze se u [BASELINE.md](BASELINE.md).
-
-Ovo je razvojni pregled s testnim podacima. Stariji odjeljci ispod su historija razvoja; aktualno stanje određuju najnoviji odjeljak i BASELINE.md.
-
 ## Pokretanje
 - `node build.mjs` regeneriše Worker iz index.html i worker-template.mjs.
 - `node test.mjs` provjerava osnovne HTTP rute i JS sintaksu.
-- `node test-auth.mjs` provjerava registraciju, prijavu, sesije, uloge i izolaciju nacrta (Node 24).
+- `node test-auth.mjs` provjerava registraciju, prijavu, sesije, uloge i izolaciju nacrta (Node 22+).
 - `wrangler.example.toml` je primjer konfiguracije; kopirati ga u lokalni, ignorisani `wrangler.toml` i popuniti vlastiti D1 ID. Prije svake implementacije provjeriti ime i vezu baze.
 - Migracija 0001_demo.sql stvara razvojnu tabelu i 8 izmišljenih oglasa. Nije namijenjena produkciji.
 
@@ -81,7 +75,7 @@ Demo kataloška pretraga podržava lokaciju (grad/država/naziv), državu, vrstu
 
 ### v0.33 — Tražim smještaj
 
-- Historijski izvor za preview: grana `putovio-integrated-preview-2026-12-30`; nakon konsolidacije v0.39 kanonski izvor je `main`. Prije izmjena i objave uvijek provjeriti aktualni head i aktivnu verziju Workera.
+- Izvor za preview: grana `putovio-integrated-preview-2026-12-30`. Prije izmjena i objave uvijek provjeriti aktualni head i aktivnu verziju Workera.
 - D1 migracija `0020_stay_wants.sql` dodaje dvije tablice bez izmjena postojećih podataka.
 - Gost kreira zahtjev (1–90 noći), obavezan uzrast djece, ukupan budžet EUR i željeni sadržaji. Domaćini vide anonimizirane zahtjeve i šalju jednu ponudu po zahtjevu za svoj aktivan odobren oglas; provjera kapaciteta i kalendara na serveru. Ponuda je informativna, ne rezervacija.
 - Pregled: `/?want=1` (gost), `/?want=host` (domaćin).
@@ -108,26 +102,12 @@ Apply `0023_trust_tools.sql` before deployment. Daily price overrides are owner-
 ### v0.38 — regional preferences
 Public display defaults to BAM (KM), using the CBBH fixed rate EUR 1 = BAM 1.95583. Other currencies use dated reference rates from Frankfurter with a sourced 30 December 2026 fallback snapshot (CBBH, ECB, Bank of Albania/NBRM). These inputs never change canonical EUR prices, host-defined payment rates, or booking quotes. Guest search prices and filters use the display preference. BS/HR/SR/ME/SL/MK/SQ/EN/DE are available; regional translations cover primary guest and host interface labels, and untranslated strings fall back to BS. Legal text remains BS/EN/DE with a disclosed fallback for other languages. Regional listing and message translation uses the existing optional AI service.
 
-### v0.39 — obnova lozinke, sigurnost, pravni tekstovi i konsolidacija
-
-- Migracija `0024_password_reset.sql`: jednokratni hashirani tokeni ističu nakon 15 minuta. Obnova traži nadimak i prethodno potvrđeni e-mail, ograničava pokušaje i poništava aktivne sesije nakon uspješne promjene. Verifikacija e-maila dostupna je i testnim gostima. Za stvarno slanje treba aktivirati e-mail servis; testovi koriste mock davatelja.
-- Pravna stranica i ekran obnove lozinke postoje na svih devet jezika. Regionalni UI rječnik proširen je, ali dio oznaka još zahtijeva prevod i jezičku reviziju. Pravne tekstove treba stručno provjeriti i dopuniti podacima operatera prije lansiranja.
-- D1: svih 24 migracije od `0001` do `0024` provjerene na praznoj lokalnoj bazi; produkcijska preview shema odgovara očekivanim objektima, bez FK grešaka. Nema ponavljanja migracija na postojećoj bazi.
-- GitHub `main` je objedinjeni početni izvor. Cloudflare Preview se objavljuje iz testiranog commita, uz oznaku SHA u verziji Workera. Automatski CI provjerava kod; objava i migracije su kontrolirane, ne pokreću se automatski na svaki push.
-
-### v0.40 — završna konsolidacija i moderan admin panel
-
-- Integrisan PR #32: modernizovan izgled administracije, sortiranje tabela, prošireni administrativni alati za identitet i rizike. Javna stranica, API poslovna pravila, korisnički podaci i D1 migracije nisu mijenjani.
-- PR #2–#28 koji su i dalje bili otvoreni provjereni su prema commit historiji; #29–#31 imaju iste funkcionalnosti i SQL pod brojevima 0018 i 0019. Ne ponavljati stare migracije.
-- Jedini aktivni CI na `main` je `putovio-regression.yml` (Node 24, provjera generiranog Workera, svi regresijski testovi, concurrency po ref-u, ručno pokretanje). Stari workflow ostaje u Git historiji. Automatski deploy nije uključen.
-
-
 ### v0.41 — zaseban otvoreni imenik smještaja BiH
 Migracija 0025 dodaje izoliranu ODbL bazu, zahtjeve za vlasništvo/ispravku/uklanjanje i reverzibilnu vidljivost. Imenik /imenik-bih nije dio aktivnih oglasa niti rezervacijskog toka. [Izvor, postupak uvoza i licenca](scripts/BiH-DIRECTORY.md).
 
+### v0.45–0.46 — Ponude, poslovni centar i javna beta
 
-### v0.42 — lakši rad gosta i domaćina
-- Portal: brze radnje, pripremljene poruke koje korisnik uređuje i sam šalje, status upita, historija pregleda i nativno dijeljenje.
-- Domaćin: privremeno čuvanje nedovršenog novog oglasa u sesiji preglednika, kopiranje bez automatskog objavljivanja, pokazatelj popunjenosti, optimizacija većih JPEG/WebP fotografija, grupne osnovne cijene (do 20 oglasa iste jedinice) i ručne blokade kalendara (do 90 noći). Postojeće rezervacije, uvezeni blokovi i sezonske cijene se ne mijenjaju.
-- Gost: provjera alternativnih datuma ±3 dana i zajednički pregled cijena do 3 sačuvana aktivna turistička oglasa. Slanje svakog odabranog upita koristi stari API i ponovnu provjeru cijene, bez naplate. Potreban je račun gosta.
-- Imenik BiH: BS/EN/DE izbor i prevodi sučelja. Bez novih D1 migracija. Vanjski e-mail/Google/SMS servisi ostaju neaktivni dok se ne povežu. Preview, ne produkcija.
+- Migracije 0027 i 0028 dodaju verzionirane ponude uz pristanak gosta, vanjske rezervacije, pravila popusta, listu čekanja, ocjene gostiju, sporove i TOTP s jednokratnim rezervnim kodovima.
+- Poslovni centar: izvoz procijenjenih prihoda i popunjenosti u XLSX/PDF, vanjske rezervacije, popusti za prazne termine i stalne goste, promotivne PNG grafike. Popusti se ne sabiraju; server računa cijenu. I dalje nema naplate kroz Putovio.
+- `node build.mjs` izrađuje `worker.mjs` (preview, noindex) i `worker-live.mjs` (javna beta, indeksiranje javnih stranica). `node test.mjs && node test-auth.mjs` provjerava regresije. Produkcija koristi odvojenu D1 i odvojena R2 spremišta u EU. Ne kopirati testne oglase, rezervacije, recenzije ni privatne podatke drugih testnih računa. 
+- Javni domen: putovio.com, www preusmjerava na glavni domen, zakazani poslovi jednom na sat. Cloudflare Email Routing prosljeđuje kontakt/podrska/info/privacy. Slanje transakcijskih poruka, obnova lozinke e-mailom, Google OAuth i SMS nisu aktivirani bez njihovih pružalaca. Owner treba dovršiti identitet operatora, politiku privatnosti i pravni pregled. 
