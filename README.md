@@ -117,3 +117,10 @@ Migracija 0025 dodaje izoliranu ODbL bazu, zahtjeve za vlasništvo/ispravku/ukla
 - `0029_mail_delivery.sql` uključuje samo verificirane identitete ili verificirane kontakte u red e-pošte i dodaje obavijest o povlačenju zahtjeva.
 - `0030_direct_contact.sql` dodaje opcionalnu privatnu konfiguraciju telefona, WhatsAppa, Vibera i e-maila. Kontakt ide samo prijavljenom gostu za aktivan odobren oglas i samo uz izbor domaćina. Neprovjeren kontakt je označen kao takav; opt-out odmah prekida prikaz.
 - Putovio koristi Cloudflare Free: `EMAIL_MODE=verified_only`, `EMAIL_ALLOWED_RECIPIENTS` se postavlja u tajnom Worker bindingu, uz `EMAIL_FROM` i `APP_ORIGIN`. Native `EMAIL` send_email binding ima i provider-side allowlist. Nije omogućeno slanje proizvoljnim primaocima; tajne i adrese se ne čuvaju u GitHubu. E-mail prijava za druge korisnike nije dostupna; korisničko ime/lozinka i interni upiti/poruke ostaju dostupni.
+
+### v0.49 — Founders 200 / Stars
+- D1 migration `0032_founders_stars.sql`: campaign, permanent member slots, promotion history.
+- First approved, active listing for an eligible host with supplied unique contact details awards 1,000 non-monetary Stars atomically; no purchase, transfer or payout. The award is limited to 200 lifetime slots. Duplicate detection uses hashed normalized contact keys (phone suffix), not independent identity verification. Admin moderation remains required.
+- Stars expire after 365 days. 3/7/14/30 days cost 100/250/500/1,000 points. One active promotion per host, no refunds, starts immediately. Server checks balance, ownership, visibility, eligibility and idempotency. Expired promotions automatically cease to be featured; revoked awards retain their slot and stop promotion.
+- The default recommended view rotates eligible featured listings hourly; explicit sorting and all search filters remain respected. The Founding Host badge persists after spending or point expiry, unless revoked for abuse.
+- Admin Founders 200 offers pause/resume, bounded manual grant, revocation with reason and audit, and statistics. No scheduled job or paid service required.

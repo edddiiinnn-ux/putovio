@@ -39,7 +39,7 @@ const savedFetch=globalThis.fetch;globalThis.fetch=async()=>new Response(JSON.st
 try{r=await call('/api/fx');const fx=await r.json();assert.equal(fx.rates.BAM,1.95583);assert.equal(fx.rates.EUR,1);assert.equal(fx.rates.USD,1.05);assert.equal(fx.indicative,true)}finally{globalThis.fetch=savedFetch}
 console.log('Regional languages, fixed BAM and indicative FX rates passed.');
 
-const adminRes=await call('/admin');assert.equal(adminRes.status,200);const adminHtml=await adminRes.text();assert.match(adminHtml,/sortAnnouncement/);assert.match(adminHtml,/aria-sort/);assert.match(adminHtml,/\['identity','Identitet'\]/);assert.match(adminHtml,/\['risk','Rizik oglasa'\]/);assert.match(adminHtml,/Administratorska prijava/);assert.equal((await (await call('/api/health')).json()).version,'0.48-terms');console.log('v0.40: modern admin UI, table sorting, identity and risk tools and version passed.');
+const adminRes=await call('/admin');assert.equal(adminRes.status,200);const adminHtml=await adminRes.text();assert.match(adminHtml,/sortAnnouncement/);assert.match(adminHtml,/aria-sort/);assert.match(adminHtml,/\['identity','Identitet'\]/);assert.match(adminHtml,/\['risk','Rizik oglasa'\]/);assert.match(adminHtml,/Administratorska prijava/);assert.equal((await (await call('/api/health')).json()).version,'0.49-founders');console.log('v0.40: modern admin UI, table sorting, identity and risk tools and version passed.');
 // New UI helper checks: per-account/mode session draft isolation and completion score.
 const util42=html.slice(html.indexOf('function draftSessionKey(mode)'),html.indexOf('function copyProperty(x)'));
 const draft42=new Function('const memory=new Map(); const sessionStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};let account={id:"host-a",role:"host"};'+util42+';return {readUnfinished,writeUnfinished,listingCompleteness,account:v=>{account=v}}')();
@@ -57,3 +57,8 @@ assert.doesNotMatch(liveHome48,/<a href="\/imenik-bih"/);assert.match(liveHome48
 const liveLegal48=await (await live48.fetch(new Request('https://putovio.com/uslovi'),{})).text();
 assert.match(liveLegal48,/2026-12-31.v1/);
 console.log('v0.48: live directory routes disabled, navigation removed, terms visible.');
+const rotateSrc=html.slice(html.indexOf('function rotateFeatured('),html.indexOf('function founderBadges('));
+const rotate49=new Function(rotateSrc+';return rotateFeatured')();
+const rotateItems=[{id:'b',featured_until:999999999},{id:'a',featured_until:999999999},{id:'c',featured_until:0}];
+assert.deepEqual(rotate49(rotateItems,0).map(x=>x.id),['a','b','c']);assert.deepEqual(rotate49(rotateItems,3600000).map(x=>x.id),['b','a','c']);assert.deepEqual(rotate49(rotateItems,1000000000).map(x=>x.id),['b','a','c']);
+assert.match(html,/id="foundersCampaign"/);assert.match(admin,/foundersAdmin/);console.log('v0.49: featured rotation and expiration, campaign and admin UI passed.');
